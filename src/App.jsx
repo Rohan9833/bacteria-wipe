@@ -60,7 +60,6 @@ function createBacteria(width = 1, height = 1) {
       shakeOffset: Math.random() * Math.PI * 2,
       delay: items.length * 18 + Math.random() * 60,
       erased: false,
-      erased: false,
     });
   }
   return items;
