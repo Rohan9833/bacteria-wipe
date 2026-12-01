@@ -46,10 +46,12 @@ body {
   height: 100%;
   object-fit: contain;
   opacity: 0.2;
+  transition: opacity 0.35s ease;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
+.stomach-background.stomach-hidden { opacity: 0; }
 
 /* The bacteria canvas stays above the stomach layer. */
 .bacteria-canvas {
