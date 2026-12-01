@@ -35,33 +35,49 @@ const pointInPolygon = (x, y, polygon) => {
 function createBacteria(width = 1, height = 1) {
   const items = [];
   const targetCount = 38;
-  let attempts = 0;
 
-  // Randomly sample only points inside the stomach cavity polygon.
-  while (items.length < targetCount && attempts < targetCount * 100) {
-    attempts += 1;
-    const x = 0.08 + Math.random() * 0.84;
-    const y = 0.08 + Math.random() * 0.84;
-    if (!pointInPolygon(x, y, STOMACH_CAVITY)) continue;
+  // Randomly sample inside the stomach cavity, while enforcing a minimum
+  // distance between bacteria so they are less likely to overlap.
+  // Relax the spacing slightly only if the cavity cannot fit all 38.
+  const spacingPasses = [0.075, 0.065, 0.055];
+  for (const minDistance of spacingPasses) {
+    let attempts = 0;
+    const maxAttempts = targetCount * 180;
 
-    items.push({
-      x, y,
-      size: 18 + Math.random() * 15,   // 28–50px
-      id: items.length,
-      currentScale: 0,
-      currentOpacity: 0,
-      rotation: (Math.random() - 0.5) * 0.035,
-      scaleX: 0.92 + Math.random() * 0.16,
-      scaleY: 0.92 + Math.random() * 0.16,
-      shakeX: 1.5 + Math.random() * 2,
-      shakeY: 1 + Math.random() * 1.5,
-      shakeSpeedX: 0.0012 + Math.random() * 0.001,
-      shakeSpeedY: 0.001 + Math.random() * 0.001,
-      shakeOffset: Math.random() * Math.PI * 2,
-      delay: items.length * 18 + Math.random() * 60,
-      erased: false,
-    });
+    while (items.length < targetCount && attempts < maxAttempts) {
+      attempts += 1;
+      const x = 0.08 + Math.random() * 0.84;
+      const y = 0.08 + Math.random() * 0.84;
+      if (!pointInPolygon(x, y, STOMACH_CAVITY)) continue;
+
+      const tooClose = items.some((existing) => {
+        const dx = (x - existing.x) * width;
+        const dy = (y - existing.y) * height;
+        return Math.hypot(dx, dy) < minDistance * Math.max(width, height);
+      });
+      if (tooClose) continue;
+
+      items.push({
+        x, y,
+        size: 18 + Math.random() * 15,
+        id: items.length,
+        currentScale: 0,
+        currentOpacity: 0,
+        rotation: (Math.random() - 0.5) * 0.035,
+        scaleX: 0.92 + Math.random() * 0.16,
+        scaleY: 0.92 + Math.random() * 0.16,
+        shakeX: 1.5 + Math.random() * 2,
+        shakeY: 1 + Math.random() * 1.5,
+        shakeSpeedX: 0.0012 + Math.random() * 0.001,
+        shakeSpeedY: 0.001 + Math.random() * 0.001,
+        shakeOffset: Math.random() * Math.PI * 2,
+        delay: items.length * 18 + Math.random() * 60,
+        erased: false,
+      });
+    }
+    if (items.length >= targetCount) break;
   }
+
   return items;
 }
 
