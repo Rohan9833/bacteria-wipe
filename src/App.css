@@ -1,512 +1,185 @@
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body,
-#root {
+html, body, #root {
   width: 100%;
   height: 100%;
-
   margin: 0;
   padding: 0;
-
   overflow: hidden;
 }
 
 body {
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
+  font-family: Arial, Helvetica, sans-serif;
   background: #000;
-
-  /*
-   * Prevent unwanted browser
-   * touch behavior.
-   */
   touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/*
- * MAIN FULL-SCREEN ANIMATION
- *
- * This uses the complete available
- * viewport.
- *
- * 100dvw / 100dvh are used for
- * modern tablets and mobile browsers.
- */
+/* Full-screen interaction stage */
 .animation-screen {
   position: relative;
-
   width: 100vw;
   width: 100dvw;
-
   height: 100vh;
   height: 100dvh;
-
   min-width: 100vw;
   min-width: 100dvw;
-
   min-height: 100vh;
   min-height: 100dvh;
-
   overflow: hidden;
-
-  /*
-   * The original image is 1080 × 810.
-   *
-   * We intentionally stretch it to
-   * the complete available screen.
-   *
-   * This means:
-   *
-   * - No cropping
-   * - No black bars
-   * - Complete screen coverage
-   */
   background-color: white;
-
   background-position: center;
-
   background-repeat: no-repeat;
-
   background-size: 100% 100%;
 }
 
-/*
- * BACTERIA CANVAS
- *
- * Canvas occupies 100% of the
- * current device screen.
- */
-.bacteria-canvas {
+/* Stomach artwork is a faint, non-interactive background layer. */
+.stomach-background {
   position: absolute;
-
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  opacity: 0.2;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 
+/* The bacteria canvas stays above the stomach layer. */
+.bacteria-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 2;
-
   display: block;
-
-  /*
-   * Critical for iPad/tablet
-   * finger dragging.
-   */
   touch-action: none;
-
-  /*
-   * Desktop mouse cursor.
-   */
   cursor: crosshair;
 }
 
-.bacteria-canvas.finished {
-  pointer-events: none;
-}
+.bacteria-canvas.finished { pointer-events: none; }
 
-/*
- * RESET BUTTON
- */
 .reset-button {
   position: absolute;
-
-  /*
-   * Safe-area support for iPhone/iPad.
-   */
-  top:
-    max(
-      18px,
-      env(safe-area-inset-top)
-    );
-
-  right:
-    max(
-      18px,
-      env(safe-area-inset-right)
-    );
-
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
   width: 48px;
   height: 48px;
-
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   padding: 0;
-
   border: none;
-
   border-radius: 50%;
-
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      0.92
-    );
-
+  background: rgba(255, 255, 255, 0.92);
   color: #222;
-
   cursor: pointer;
-
   z-index: 10;
-
-  box-shadow:
-    0 4px 15px
-      rgba(
-        0,
-        0,
-        0,
-        0.12
-      );
-
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-
-  /*
-   * Prevent browser selection.
-   */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
-
   -webkit-user-select: none;
-
-  -webkit-tap-highlight-color:
-    transparent;
+  -webkit-tap-highlight-color: transparent;
 }
-
 .reset-button:hover {
-  transform:
-    rotate(-30deg)
-    scale(1.05);
-
+  transform: rotate(-30deg) scale(1.05);
   background: white;
-
-  box-shadow:
-    0 6px 20px
-      rgba(
-        0,
-        0,
-        0,
-        0.16
-      );
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
 }
+.reset-button:active { transform: scale(0.92); }
+.reset-button svg { display: block; }
 
-.reset-button:active {
-  transform:
-    scale(0.92);
-}
-
-.reset-button svg {
-  display: block;
-}
-
-/*
- * LOGO SCREEN
- *
- * Appears only after all bacteria
- * have been erased.
- */
 .logo-screen {
   position: absolute;
-
   inset: 0;
-
   z-index: 5;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
-  /*
-   * Background remains visible.
-   */
   background: transparent;
-
   pointer-events: none;
-
-  animation:
-    logoAppear
-    0.8s
-    ease-out
-    forwards;
+  animation: logoAppear 0.8s ease-out forwards;
 }
-
-/*
- * VOLTAPRAZ LOGO
- */
 .voltapraz-logo {
   display: block;
-
   width: auto;
   height: auto;
-
-  /*
-   * Responsive to the actual
-   * device screen.
-   */
   max-width: 80vw;
   max-width: 80dvw;
-
   max-height: 70vh;
   max-height: 70dvh;
-
   object-fit: contain;
-
-  animation:
-    logoGrow
-    0.9s
-    cubic-bezier(
-      0.2,
-      0.8,
-      0.2,
-      1
-    )
-    forwards;
+  animation: logoGrow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-
-/*
- * LOGO FADE IN
- */
-@keyframes logoAppear {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/*
- * LOGO GROW
- */
+@keyframes logoAppear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes logoGrow {
-  from {
-    opacity: 0;
-
-    transform:
-      scale(0.55);
-  }
-
-  to {
-    opacity: 1;
-
-    transform:
-      scale(1);
-  }
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-/*
- * TABLET
- *
- * iPad / Android tablets
- */
 @media (max-width: 1100px) {
   .reset-button {
     width: 46px;
     height: 46px;
-
-    top:
-      max(
-        16px,
-        env(safe-area-inset-top)
-      );
-
-    right:
-      max(
-        16px,
-        env(safe-area-inset-right)
-      );
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
   }
 }
-
-/*
- * SMALL TABLETS / LARGE PHONES
- */
 @media (max-width: 768px) {
   .reset-button {
     width: 44px;
     height: 44px;
-
-    top:
-      max(
-        14px,
-        env(safe-area-inset-top)
-      );
-
-    right:
-      max(
-        14px,
-        env(safe-area-inset-right)
-      );
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
   }
-
-  .reset-button svg {
-    width: 21px;
-    height: 21px;
-  }
-
-  .voltapraz-logo {
-    max-width: 84vw;
-    max-width: 84dvw;
-
-    max-height: 65vh;
-    max-height: 65dvh;
-  }
+  .reset-button svg { width: 21px; height: 21px; }
+  .voltapraz-logo { max-width: 84vw; max-width: 84dvw; max-height: 65vh; max-height: 65dvh; }
 }
-
-/*
- * VERY SMALL MOBILE
- */
 @media (max-width: 480px) {
   .reset-button {
     width: 40px;
     height: 40px;
-
-    top:
-      max(
-        10px,
-        env(safe-area-inset-top)
-      );
-
-    right:
-      max(
-        10px,
-        env(safe-area-inset-right)
-      );
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
   }
-
-  .reset-button svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .voltapraz-logo {
-    max-width: 86vw;
-    max-width: 86dvw;
-
-    max-height: 60vh;
-    max-height: 60dvh;
-  }
+  .reset-button svg { width: 19px; height: 19px; }
+  .voltapraz-logo { max-width: 86vw; max-width: 86dvw; max-height: 60vh; max-height: 60dvh; }
 }
-
-/*
- * Landscape tablets
- */
-@media (
-  orientation: landscape
-) and (max-height: 800px) {
+@media (orientation: landscape) and (max-height: 800px) {
   .reset-button {
-    top:
-      max(
-        12px,
-        env(safe-area-inset-top)
-      );
-
-    right:
-      max(
-        14px,
-        env(safe-area-inset-right)
-      );
+    top: max(12px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
   }
-
-  .voltapraz-logo {
-    max-height: 65vh;
-    max-height: 65dvh;
-  }
+  .voltapraz-logo { max-height: 65vh; max-height: 65dvh; }
 }
-
-
-/*
- * ROTATE SCREEN
- *
- * Hidden in landscape.
- * Covers the whole screen in portrait.
- */
-.rotate-screen {
-  display: none;
-}
-
+.rotate-screen { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
   .rotate-screen {
     position: fixed;
     inset: 0;
-
     z-index: 1000;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 20px;
-
     padding: 24px;
-
     background: #000;
     color: #fff;
-
     text-align: center;
-
-    /* Block all touches on the animation underneath */
     pointer-events: all;
     touch-action: none;
   }
-
-  .rotate-screen svg {
-    animation: rotateHint 1.8s ease-in-out infinite;
-  }
-
-  .rotate-screen p {
-    margin: 0;
-
-    font-size: 18px;
-    line-height: 1.4;
-    max-width: 260px;
-  }
+  .rotate-screen svg { animation: rotateHint 1.8s ease-in-out infinite; }
+  .rotate-screen p { margin: 0; font-size: 18px; line-height: 1.4; max-width: 260px; }
 }
-
 @keyframes rotateHint {
-  0%,
-  25% {
-    transform: rotate(0deg);
-  }
-
-  60%,
-  100% {
-    transform: rotate(-90deg);
-  }
-}
-
-/*
- * BLOCK BROWSER TOUCH BEHAVIORS
- *
- * Stops pull-to-refresh, long-press
- * menus, text selection, and the
- * overscroll bounce.
- */
-html,
-body {
-  overscroll-behavior: none;
-}
-
-body {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
+  0%, 25% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
 }
