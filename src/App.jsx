@@ -46,7 +46,7 @@ function createBacteria(width = 1, height = 1) {
 
     items.push({
       x, y,
-      size: 48 + Math.random() * 38,
+      size: 18 + Math.random() * 15,   // 28–50px
       id: items.length,
       currentScale: 0,
       currentOpacity: 0,
@@ -556,7 +556,7 @@ function App() {
   }, []);
 
   return (
-    <div className="animation-screen" style={{ backgroundImage: `url(${backgroundImage})` }}>
+    <div className="animation-screen" >
       <img className="stomach-background" src={stomachImage} alt="" draggable="false" />
       <canvas
         ref={canvasRef}
@@ -573,7 +573,7 @@ function App() {
         </svg>
       </button>
       {phase === "logo" && (
-        <div className="logo-screen">
+        <div className="logo-screen fade-in" role="alert" backgroundcolor="#fff">
           <img src={voltaprazLogo} alt="Voltapraz" className="voltapraz-logo" />
         </div>
       )}
