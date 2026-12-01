@@ -59,6 +59,8 @@ function createBacteria(width = 1, height = 1) {
       shakeSpeedY: 0.001 + Math.random() * 0.001,
       shakeOffset: Math.random() * Math.PI * 2,
       delay: items.length * 18 + Math.random() * 60,
+      erased: false,
+      erased: false,
     });
   }
   return items;
@@ -300,6 +302,39 @@ function App() {
     }
   };
 
+  // Count bacteria whose visible area has been wiped. Each bacterium is
+  // considered erased when at least 3 of 5 points within it are covered.
+  const getErasedBacteriaCount = () => {
+    const eraseCanvas = eraseCanvasRef.current;
+    if (!eraseCanvas) return 0;
+    const maskCtx = eraseCanvas.getContext("2d", { willReadFrequently: true });
+    if (!maskCtx) return 0;
+    const stomachRect = getStomachRect();
+    const dpr = getDpr();
+    const sampleOffsets = [[0, 0], [-0.18, 0], [0.18, 0], [0, -0.18], [0, 0.18]];
+    let erasedCount = 0;
+
+    bacteriaRef.current.forEach((bacteria) => {
+      const x = stomachRect.x + stomachRect.width * bacteria.x;
+      const y = stomachRect.y + stomachRect.height * bacteria.y;
+      const radius = bacteria.size * 0.18;
+      let erasedSamples = 0;
+
+      sampleOffsets.forEach(([offsetX, offsetY]) => {
+        const px = Math.round((x + offsetX * radius) * dpr);
+        const py = Math.round((y + offsetY * radius) * dpr);
+        if (px < 0 || py < 0 || px >= eraseCanvas.width || py >= eraseCanvas.height) return;
+        const pixel = maskCtx.getImageData(px, py, 1, 1).data;
+        if (pixel[3] > 20) erasedSamples++;
+      });
+
+      bacteria.erased = erasedSamples >= 3;
+      if (bacteria.erased) erasedCount++;
+    });
+
+    return erasedCount;
+  };
+
   const checkCompletelyErased = () => {
     const canvas = canvasRef.current;
     if (!canvas || !canvas.width) return false;
@@ -362,7 +397,9 @@ function App() {
     const now = performance.now();
     if (!force && now - lastCheckRef.current < 80) return;
     lastCheckRef.current = now;
-    if (checkCompletelyErased()) finishAnimation();
+    const erasedCount = getErasedBacteriaCount();
+    const totalCount = bacteriaRef.current.length;
+    if (totalCount > 0 && erasedCount / totalCount >= 0.7) finishAnimation();
   };
 
   const getPointerPosition = (event) => {
@@ -557,7 +594,7 @@ function App() {
 
   return (
     <div className="animation-screen" >
-      <img className="stomach-background" src={stomachImage} alt="" draggable="false" />
+      <img className={`stomach-background ${phase === "waiting" || phase === "logo" ? "stomach-hidden" : ""}`} src={stomachImage} alt="" draggable="false" />
       <canvas
         ref={canvasRef}
         className={`bacteria-canvas ${phase === "logo" ? "finished" : ""}`}
