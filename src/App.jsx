@@ -63,6 +63,7 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.685, y: 0.565, size: 81, rotation: -0.001, flipX: -1 },
   { x: 0.775, y: 0.445, size: 107, rotation: -0.42, flipX: 1 },
   { x: 0.895, y: 0.485, size: 108, rotation: -0.48, flipX: 1 },
+
 ];
 
 // Extra bacteria fill the intervening folds at different heights.
@@ -70,6 +71,7 @@ const EXTRA_BACTERIA_SPOTS = [
   { x: 0.635, y: 0.605, size: 66, rotation: 0.0001, flipX: -1 },
   { x: 0.744, y: 0.645, size: 136, rotation: 0.12, flipX: 1 },
   { x: 0.47, y: 0.72, size: 92, rotation: 0.22, flipX: -1 },
+  { x: 0.56, y: 0.72, size: 110, rotation: 0.22, flipX: -1 },
 ];
 
 const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
