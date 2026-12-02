@@ -55,7 +55,7 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.545, y: 0.365, rotation: -0.10 }, // upper-middle
   { x: 0.470, y: 0.485, rotation: 0.08 },  // middle-left
   { x: 0.322, y: 0.595, rotation: -0.06 }, // left-middle
-  { x: 0.322, y: 0.780, rotation: -0.48 }, // lower-left
+  { x: 0.370, y: 0.700, rotation: -0.48 }, // lower-left
   { x: 0.625, y: 0.632, rotation: -0.58 }, // lower-middle/right
   { x: 0.798, y: 0.415, rotation: -0.72 }, // upper-right
 ];
@@ -65,13 +65,14 @@ function createBacteria(mask, bacteriaImage) {
 
   const screenWidth = Math.max(1, window.innerWidth);
   // One shared responsive size for every bacterium; no per-sprite random sizing.
-  const size = Math.max(82, Math.min(132, screenWidth * 0.094));
+  const size = Math.max(86, Math.min(112, screenWidth * 0.08));
   const imageAspect = bacteriaImage.naturalHeight / Math.max(1, bacteriaImage.naturalWidth);
   const radiusX = (size * 0.82 + 16) / screenWidth;
   const radiusY = (size * imageAspect * 0.82 + 16) / Math.max(1, window.innerHeight);
 
+  // The six coordinates are fixed from the marked reference.
+  // The lumen polygon and stomach alpha mask clip their edges at render time.
   return FIXED_BACTERIA_SPOTS
-    .filter(({ x, y }) => isInsideStomach(mask, x, y, radiusX, radiusY))
     .map((spot, index) => ({
       ...spot,
       id: index,
