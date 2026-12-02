@@ -5,11 +5,11 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-// Keep the stomach image, bacteria coordinates, and alpha mask in sync.
-const STOMACH_ZOOM = 1.06;
-const STOMACH_SHIFT_Y = -0.02;
-const mapStomachX = (x) => 0.5 + (x - 0.5) * STOMACH_ZOOM;
-const mapStomachY = (y) => 0.5 + (y - 0.5) * STOMACH_ZOOM + STOMACH_SHIFT_Y;
+// Match the CSS zoom: 1.08 + 0.006vw, clamped between 1.08 and 1.2.
+const getStomachZoom = (width) =>
+  Math.min(1.2, Math.max(1.08, 1.08 + width * 0.00006));
+const mapStomachX = (x, zoom) => 0.5 + (x - 0.5) * zoom;
+const mapStomachY = (y, zoom) => 0.5 + (y - 0.5) * zoom;
 
 // Safe playable area traced along the visible inner stomach lining.
 // Coordinates are normalized to public/stomach.png (1536 x 1024),
@@ -322,11 +322,13 @@ function App() {
       height
     );
 
+    const stomachZoom = getStomachZoom(width);
+
     ctx.save();
     ctx.beginPath();
     STOMACH_LUMEN_POLYGON.forEach(([x, y], index) => {
-      const px = mapStomachX(x) * width;
-      const py = mapStomachY(y) * height;
+      const px = mapStomachX(x, stomachZoom) * width;
+      const py = mapStomachY(y, stomachZoom) * height;
       if (index === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     });
@@ -345,10 +347,10 @@ function App() {
         }
 
         const baseX =
-          width * mapStomachX(bacteria.x);
+          width * mapStomachX(bacteria.x, stomachZoom);
 
         const baseY =
-          height * mapStomachY(bacteria.y);
+          height * mapStomachY(bacteria.y, stomachZoom);
 
         /*
          * Very small movement.
@@ -421,12 +423,12 @@ function App() {
     if (stomachMask) {
       ctx.save();
       ctx.globalCompositeOperation = "destination-in";
-      const maskWidth = width * STOMACH_ZOOM;
-      const maskHeight = height * STOMACH_ZOOM;
+      const maskWidth = width * stomachZoom;
+      const maskHeight = height * stomachZoom;
       ctx.drawImage(
         stomachMask.canvas,
         (width - maskWidth) / 2,
-        (height - maskHeight) / 2 + STOMACH_SHIFT_Y * height,
+        (height - maskHeight) / 2,
         maskWidth,
         maskHeight
       );
