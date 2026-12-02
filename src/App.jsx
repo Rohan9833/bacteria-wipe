@@ -72,11 +72,15 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.610, y: 0.365, size: 78, rotation: -0.48 },
 ];
 
-function createBacteria(mask, bacteriaImage) {
+// Scale bacteria against both viewport dimensions so their proportions
+// remain consistent on wide monitors, tablets, and short landscape screens.
+const getBacteriaScale = (width, height) =>
+  Math.min(width / 1200, height / 800);
+
+function createBacteria(mask, bacteriaImage, width, height) {
   if (!mask || !bacteriaImage) return [];
 
-  const screenWidth = Math.max(1, window.innerWidth);
-  const scale = Math.max(0.75, Math.min(1.15, screenWidth / 1200));
+  const scale = getBacteriaScale(width, height);
 
   return FIXED_BACTERIA_SPOTS.map((spot, index) => ({
     ...spot,
@@ -1182,7 +1186,7 @@ function App() {
         false;
 
       bacteriaRef.current =
-        createBacteria(stomachMaskRef.current, bacteriaImgRef.current);
+        createBacteria(stomachMaskRef.current, bacteriaImgRef.current, getCanvasSize().width, getCanvasSize().height);
 
       phaseRef.current =
         "emerging";
@@ -1277,7 +1281,8 @@ function App() {
           height: maskCanvas.height,
         };
         bacteriaImgRef.current = bacteriaElement;
-        bacteriaRef.current = createBacteria(stomachMaskRef.current, bacteriaElement);
+        const { width, height } = getCanvasSize();
+        bacteriaRef.current = createBacteria(stomachMaskRef.current, bacteriaElement, width, height);
 
         requestAnimationFrame(() => {
           if (mountedRef.current) startAnimation();
@@ -1354,6 +1359,12 @@ function App() {
         }
 
         setupCanvas();
+
+        const { width, height } = getCanvasSize();
+        const bacteriaScale = getBacteriaScale(width, height);
+        bacteriaRef.current.forEach((bacteria, index) => {
+          bacteria.size = FIXED_BACTERIA_SPOTS[index].size * bacteriaScale;
+        });
 
         const maskCtx = setupEraseCanvas();
 
