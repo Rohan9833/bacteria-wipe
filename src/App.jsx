@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import bacteriaImage from "./assets/bacteria.png";
 import voltaprazLogo from "./assets/voltapraz-logo.png";
-import stomachImage from "./assets/stomach.png";
 import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
@@ -438,14 +437,6 @@ function App() {
        * Finger can start erasing
        * almost immediately.
        */
-      if (
-        elapsed >= 100 &&
-        !canEraseRef.current
-      ) {
-        canEraseRef.current =
-          true;
-      }
-
       bacteriaRef.current.forEach(
         (bacteria) => {
           const localElapsed =
@@ -559,7 +550,7 @@ function App() {
         );
 
         const finalCtx=canvas.getContext("2d");
-        if(finalCtx){drawBacteria(finalCtx,currentTime);initialVisiblePixelsRef.current=countVisibleBacteriaPixels();}
+        if(finalCtx){drawBacteria(finalCtx,currentTime);initialVisiblePixelsRef.current=countVisibleBacteriaPixels();}\n        canEraseRef.current = true;
         phaseRef.current =
           "interactive";
 
@@ -1384,7 +1375,7 @@ function App() {
   }, []);
 
   return (
-    <div className="animation-screen">\n      <img className="stomach-background" src={stomachImage} alt="" draggable="false" />
+    <div className="animation-screen">\n      {phase !== "waiting" && phase !== "logo" && (\n        <img className="stomach-background" src="/stomach.png" alt="" draggable="false" />\n      )}
       <canvas
         ref={canvasRef}
         className={`bacteria-canvas ${
