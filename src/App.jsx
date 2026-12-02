@@ -550,7 +550,7 @@ function App() {
         );
 
         const finalCtx=canvas.getContext("2d");
-        if(finalCtx){drawBacteria(finalCtx,currentTime);initialVisiblePixelsRef.current=countVisibleBacteriaPixels();}\n        canEraseRef.current = true;
+        if(finalCtx){drawBacteria(finalCtx,currentTime);initialVisiblePixelsRef.current=countVisibleBacteriaPixels();}        canEraseRef.current = true;
         phaseRef.current =
           "interactive";
 
