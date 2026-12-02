@@ -5,26 +5,47 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-const STOMACH_ALPHA_THRESHOLD = 80;
+// Safe playable area traced along the visible inner stomach lining.
+// Coordinates are normalized to public/stomach.png (1536 x 1024),
+// so the boundary scales with the stomach image at every viewport size.
+const STOMACH_LUMEN_POLYGON = [
+  [0.43, 0.16], [0.50, 0.19], [0.60, 0.20], [0.72, 0.19],
+  [0.82, 0.22], [0.89, 0.28], [0.92, 0.38], [0.92, 0.50],
+  [0.89, 0.62], [0.84, 0.72], [0.77, 0.79], [0.67, 0.84],
+  [0.55, 0.86], [0.43, 0.82], [0.32, 0.77], [0.24, 0.70],
+  [0.18, 0.62], [0.14, 0.54], [0.13, 0.48], [0.16, 0.44],
+  [0.22, 0.42], [0.30, 0.43], [0.36, 0.40], [0.40, 0.34],
+];
 
-// Test the full footprint of a bacterium against the actual PNG alpha mask.
-// This follows the transparent outline and the curved left-side opening exactly.
+const isPointInStomachLumen = (x, y) => {
+  let inside = false;
+  for (let i = 0, j = STOMACH_LUMEN_POLYGON.length - 1; i < STOMACH_LUMEN_POLYGON.length; j = i++) {
+    const [xi, yi] = STOMACH_LUMEN_POLYGON[i];
+    const [xj, yj] = STOMACH_LUMEN_POLYGON[j];
+    const crosses = (yi > y) !== (yj > y) &&
+      x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+};
+
+// Check a grid covering the complete bacteria image footprint, not just
+// its centre. This includes the flagella and leaves a small safety margin.
 const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
-  if (!mask || x < 0 || x > 1 || y < 0 || y > 1) return false;
-
-  const samples = [
-    [0, 0],
-    [-1, 0], [1, 0], [0, -1], [0, 1],
-    [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7],
-    [-0.45, -0.9], [0.45, -0.9], [-0.45, 0.9], [0.45, 0.9],
-  ];
-
-  return samples.every(([dx, dy]) => {
-    const px = Math.round((x + dx * radiusX) * (mask.width - 1));
-    const py = Math.round((y + dy * radiusY) * (mask.height - 1));
-    if (px < 0 || py < 0 || px >= mask.width || py >= mask.height) return false;
-    return mask.data[(py * mask.width + px) * 4 + 3] >= STOMACH_ALPHA_THRESHOLD;
-  });
+  if (!mask) return false;
+  const gridSteps = 6;
+  for (let row = 0; row <= gridSteps; row++) {
+    for (let col = 0; col <= gridSteps; col++) {
+      const sampleX = x + ((col / gridSteps) * 2 - 1) * radiusX;
+      const sampleY = y + ((row / gridSteps) * 2 - 1) * radiusY;
+      if (!isPointInStomachLumen(sampleX, sampleY)) return false;
+      const px = Math.round(sampleX * (mask.width - 1));
+      const py = Math.round(sampleY * (mask.height - 1));
+      if (px < 0 || py < 0 || px >= mask.width || py >= mask.height) return false;
+      if (mask.data[(py * mask.width + px) * 4 + 3] < 80) return false;
+    }
+  }
+  return true;
 };
 
 function createBacteria(mask, bacteriaImage) {
@@ -37,13 +58,18 @@ function createBacteria(mask, bacteriaImage) {
   const bacteria = [];
 
   for (let index = 0; index < 36; index++) {
+    const size = 48 + Math.random() * 38;
+    // Include the largest entrance-animation scale, natural scale variation,
+    // the small shake movement, and an extra 5px clearance from the lining.
+    const radiusX = (size * 0.70 + 9) / screenWidth;
+    const radiusY = (size * imageAspect * 0.70 + 9) / screenHeight;
     let point = null;
-    let size = 48 + Math.random() * 38;
-    const radiusX = (size * 0.62) / screenWidth;
-    const radiusY = (size * imageAspect * 0.75) / screenHeight;
 
-    for (let attempt = 0; attempt < 1800; attempt++) {
-      const candidate = { x: 0.02 + Math.random() * 0.96, y: 0.02 + Math.random() * 0.96 };
+    for (let attempt = 0; attempt < 2200; attempt++) {
+      const candidate = {
+        x: 0.04 + Math.random() * 0.92,
+        y: 0.12 + Math.random() * 0.82,
+      };
       if (!isInsideStomach(mask, candidate.x, candidate.y, radiusX, radiusY)) continue;
 
       const overlaps = placed.some((other) => {
@@ -57,8 +83,7 @@ function createBacteria(mask, bacteriaImage) {
       break;
     }
 
-    // If a narrow part of the stomach cannot fit another sprite, skip it
-    // instead of placing bacteria outside the stomach as a fallback.
+    // Never use an outside fallback if a narrow section has no safe room.
     if (!point) continue;
     placed.push({ ...point, size });
     bacteria.push({
@@ -81,7 +106,6 @@ function createBacteria(mask, bacteriaImage) {
 
   return bacteria;
 }
-
 
 function App() {
   const canvasRef =
@@ -310,6 +334,17 @@ function App() {
       height
     );
 
+    ctx.save();
+    ctx.beginPath();
+    STOMACH_LUMEN_POLYGON.forEach(([x, y], index) => {
+      const px = x * width;
+      const py = y * height;
+      if (index === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.clip();
+
     bacteriaRef.current.forEach(
       (bacteria) => {
         if (
@@ -401,6 +436,8 @@ function App() {
       ctx.drawImage(stomachMask.canvas, 0, 0, width, height);
       ctx.restore();
     }
+
+    ctx.restore();
 
     /*
      * Apply erased areas.
