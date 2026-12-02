@@ -53,17 +53,17 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
 // Coordinates are normalized to the stomach image/canvas.
 const FIXED_BACTERIA_SPOTS = [
   // Left side: two bacteria at different scales and angles.
-  { x: 0.325, y: 0.585, size: 92, rotation: -0.30 },
-  { x: 0.365, y: 0.735, size: 110, rotation: -0.62 },
+  { x: 0.325, y: 0.585, size: 120, rotation: -0.30 },
+  { x: 0.365, y: 0.735, size: 143, rotation: -0.62 },
 
   // Right side: large lower bacterium and a smaller upper bacterium.
-  { x: 0.625, y: 0.655, size: 145, rotation: -0.92 },
-  { x: 0.805, y: 0.425, size: 105, rotation: -0.78 },
+  { x: 0.625, y: 0.655, size: 188, rotation: -0.92 },
+  { x: 0.805, y: 0.425, size: 137, rotation: -0.78 },
 
   // Upper-middle: three smaller bacteria with varied orientations.
-  { x: 0.505, y: 0.365, size: 62, rotation: -0.18 },
-  { x: 0.555, y: 0.405, size: 67, rotation: 0.42 },
-  { x: 0.610, y: 0.365, size: 60, rotation: -0.48 },
+  { x: 0.505, y: 0.365, size: 81, rotation: -0.18 },
+  { x: 0.555, y: 0.405, size: 87, rotation: 0.42 },
+  { x: 0.610, y: 0.365, size: 78, rotation: -0.48 },
 ];
 
 function createBacteria(mask, bacteriaImage) {
