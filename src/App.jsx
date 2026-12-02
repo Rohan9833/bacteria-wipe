@@ -1375,7 +1375,10 @@ function App() {
   }, []);
 
   return (
-    <div className="animation-screen">\n      {phase !== "waiting" && phase !== "logo" && (\n        <img className="stomach-background" src="/stomach.png" alt="" draggable="false" />\n      )}
+    <div className="animation-screen">
+      {phase !== "waiting" && phase !== "logo" && (
+        <img className="stomach-background" src="/stomach.png" alt="" draggable="false" />
+      )}
       <canvas
         ref={canvasRef}
         className={`bacteria-canvas ${
