@@ -58,10 +58,10 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
 const FIXED_BACTERIA_SPOTS = [
   { x: 0.285, y: 0.665, size: 120, rotation: -0.12, flipX: -1 },
   { x: 0.5, y: 0.51, size: 183, rotation: 0.3, flipX: 1 },
-  { x: 0.485, y: 0.625, size: 228, rotation: -0.42, flipX: 1 },
+  { x: 0.485, y: 0.625, size: 228, rotation: 0.19, flipX: 1 },
   { x: 0.585, y: 0.385, size: 152, rotation: -0.68, flipX: 1 },
   { x: 0.685, y: 0.565, size: 81, rotation: -0.001, flipX: -1 },
-  { x: 0.775, y: 0.445, size: 87, rotation: 0.42, flipX: -1 },
+  { x: 0.775, y: 0.445, size: 107, rotation: -0.42, flipX: 1 },
   { x: 0.895, y: 0.485, size: 108, rotation: -0.48, flipX: 1 },
 ];
 
@@ -71,8 +71,8 @@ const EXTRA_BACTERIA_SPOTS = [
   { x: 0.335, y: 0.485, size: 104, rotation: -0.32, flipX: -1 },
   { x: 0.435, y: 0.755, size: 88, rotation: 0.16, flipX: 1 },
   { x: 0.535, y: 0.475, size: 58, rotation: -0.22, flipX: -1 },
-  { x: 0.635, y: 0.605, size: 66, rotation: 0.34, flipX: -1 },
-  { x: 0.735, y: 0.635, size: 134, rotation: -0.18, flipX: 1 },
+  { x: 0.635, y: 0.605, size: 66, rotation: 0.0001, flipX: -1 },
+  { x: 0.744, y: 0.645, size: 136, rotation: 0.12, flipX: 1 },
   { x: 0.825, y: 0.505, size: 138, rotation: 0.12, flipX: -1 },
 ];
 
