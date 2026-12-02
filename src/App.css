@@ -86,7 +86,8 @@ body {
   object-fit: fill;
   z-index: 1;
   /* Responsive zoom: grows gently with viewport width and stays capped. */
-  transform: scale(clamp(1.20, calc(1.15 + 0.006vw), 1.40));
+  /* Zoom toward the stomach's center and shift the image slightly upward. */
+  transform: translateY(-2vh) scale(clamp(1.25, calc(1.25 + 0.006vw), 1.45));
   transform-origin: center center;
   pointer-events: none;
   user-select: none;
