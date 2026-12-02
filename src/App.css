@@ -12,6 +12,8 @@ body,
   padding: 0;
 
   overflow: hidden;
+  max-width: none;
+  border: 0;
 }
 
 body {
@@ -244,10 +246,8 @@ body {
 
   justify-content: center;
 
-  /*
-   * Background remains visible.
-   */
-  background: transparent;
+  /* Keep the result screen clean and white. */
+  background: #fff;
 
   pointer-events: none;
 
@@ -469,8 +469,8 @@ body {
 
     padding: 24px;
 
-    background: #000;
-    color: #fff;
+    background: #fff;
+    color: #222;
 
     text-align: center;
 
