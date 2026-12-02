@@ -86,6 +86,8 @@ body {
   height: 106%;
   object-fit: fill;
   z-index: 1;
+  transform: scale(1.2);
+  transform-origin: center center;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
