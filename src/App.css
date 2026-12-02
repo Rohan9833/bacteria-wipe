@@ -52,10 +52,14 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(100vw, 150vh);
-  height: min(66.666667vw, 100vh);
-  width: min(100dvw, 150dvh);
-  height: min(66.666667dvw, 100dvh);
+  /*
+   * Cover the full viewport while preserving the stomach artwork's 3:2 ratio.
+   * The frame may extend beyond the screen; animation-screen clips the excess.
+   */
+  width: max(100vw, 150vh);
+  height: max(66.666667vw, 100vh);
+  width: max(100dvw, 150dvh);
+  height: max(66.666667dvw, 100dvh);
   transform: translate(-50%, -50%);
   overflow: hidden;
   container-type: inline-size;
