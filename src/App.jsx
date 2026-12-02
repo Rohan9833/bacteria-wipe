@@ -74,12 +74,23 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.610, y: 0.365, size: 108,  rotation: -0.48,  flipX: 1 },
 ];
 
-// Two additional bacteria use fixed normalized coordinates, just like the
-// original seven. Their positions therefore stay identical on every reset.
+// Additional bacteria use fixed normalized coordinates, so their positions
+// stay consistent across resets. Smaller sprites sit farther back; larger
+// sprites sit lower in the stomach to create a foreground-to-background depth cue.
 const EXTRA_BACTERIA_SPOTS = [
   { x: 0.245, y: 0.535, size: 98, rotation: 0.28, flipX: 1 },
   { x: 0.705, y: 0.705, size: 104, rotation: -0.32, flipX: -1 },
   { x: 0.47, y: 0.59, size: 88, rotation: 0.16, flipX: 1 },
+
+  // Far background: smaller bacteria.
+  { x: 0.565, y: 0.405, size: 58, rotation: -0.22, flipX: -1 },
+  { x: 0.385, y: 0.535, size: 66, rotation: 0.34, flipX: 1 },
+
+  // Middle distance.
+  { x: 0.555, y: 0.665, size: 94, rotation: -0.18, flipX: 1 },
+
+  // Foreground: larger bacteria.
+  { x: 0.535, y: 0.765, size: 138, rotation: 0.12, flipX: -1 },
 ];
 
 const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
@@ -107,17 +118,37 @@ const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacter
     });
   };
 
-  return EXTRA_BACTERIA_SPOTS.filter((spot) => {
+  // Validate candidates in order and include already accepted extras in the
+  // overlap check, so the new placements do not collide with one another.
+  const acceptedSpots = [];
+  for (const spot of EXTRA_BACTERIA_SPOTS) {
     const radiusX = (spot.size * scale) / (2 * width);
     const radiusY = (spot.size * scale * aspect) / (2 * height);
     const mappedX = mapStomachX(spot.x, zoom);
     const mappedY = mapStomachY(spot.y, zoom);
 
-    return (
+    if (
       isInsideStomach(mask, mappedX, mappedY, radiusX, radiusY) &&
-      !overlaps(spot)
-    );
-  });
+      !overlaps(spot) &&
+      !acceptedSpots.some((other) => {
+        const candidateX = mapStomachX(spot.x, zoom);
+        const candidateY = mapStomachY(spot.y, zoom);
+        const otherX = mapStomachX(other.x, zoom);
+        const otherY = mapStomachY(other.y, zoom);
+        const otherRadiusX = (other.size * scale) / (2 * width);
+        const otherRadiusY = (other.size * scale * aspect) / (2 * height);
+        const separationX = (radiusX + otherRadiusX) * 1.2;
+        const separationY = (radiusY + otherRadiusY) * 1.2;
+        const dx = (candidateX - otherX) / separationX;
+        const dy = (candidateY - otherY) / separationY;
+        return dx * dx + dy * dy < 1;
+      })
+    ) {
+      acceptedSpots.push(spot);
+    }
+  }
+
+  return acceptedSpots;
 };
 
 // Scale bacteria against both viewport dimensions so their proportions
