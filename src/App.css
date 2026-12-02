@@ -80,13 +80,13 @@ body {
 
 .stomach-background {
   position: absolute;
-  left: -3%;
-  top: -5%;
-  width: 106%;
-  height: 106%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: fill;
   z-index: 1;
-  transform: scale(1.2);
+  /* Responsive zoom: grows gently with viewport width and stays capped. */
+  transform: scale(clamp(1.08, calc(1.08 + 0.006vw), 1.2));
   transform-origin: center center;
   pointer-events: none;
   user-select: none;
