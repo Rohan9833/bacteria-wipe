@@ -49,63 +49,44 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
   return true;
 };
 
+// Six fixed locations mapped from the user's marked reference image.
+// The two closely grouped upper-middle marks are treated as one placement zone.
+const FIXED_BACTERIA_SPOTS = [
+  { x: 0.545, y: 0.365, rotation: -0.10 }, // upper-middle
+  { x: 0.470, y: 0.485, rotation: 0.08 },  // middle-left
+  { x: 0.322, y: 0.595, rotation: -0.06 }, // left-middle
+  { x: 0.322, y: 0.780, rotation: -0.48 }, // lower-left
+  { x: 0.625, y: 0.632, rotation: -0.58 }, // lower-middle/right
+  { x: 0.798, y: 0.415, rotation: -0.72 }, // upper-right
+];
+
 function createBacteria(mask, bacteriaImage) {
   if (!mask || !bacteriaImage) return [];
 
   const screenWidth = Math.max(1, window.innerWidth);
-  const screenHeight = Math.max(1, window.innerHeight);
+  // One shared responsive size for every bacterium; no per-sprite random sizing.
+  const size = Math.max(82, Math.min(132, screenWidth * 0.094));
   const imageAspect = bacteriaImage.naturalHeight / Math.max(1, bacteriaImage.naturalWidth);
-  const placed = [];
-  const bacteria = [];
+  const radiusX = (size * 0.82 + 16) / screenWidth;
+  const radiusY = (size * imageAspect * 0.82 + 16) / Math.max(1, window.innerHeight);
 
-  for (let index = 0; index < 36; index++) {
-    const size = 48 + Math.random() * 38;
-    // Reserve the full rotated sprite footprint, entrance scale, and shake,
-    // with extra clearance so flagella and body stay visibly off the lining.
-    const radiusX = (size * 0.82 + 16) / screenWidth;
-    const radiusY = (size * imageAspect * 0.82 + 16) / screenHeight;
-    let point = null;
-
-    for (let attempt = 0; attempt < 2200; attempt++) {
-      const candidate = {
-        x: 0.04 + Math.random() * 0.92,
-        y: 0.12 + Math.random() * 0.82,
-      };
-      if (!isInsideStomach(mask, candidate.x, candidate.y, radiusX, radiusY)) continue;
-
-      const overlaps = placed.some((other) => {
-        const dx = (other.x - candidate.x) * screenWidth;
-        const dy = (other.y - candidate.y) * screenHeight;
-        return Math.hypot(dx, dy) < (other.size + size) * 0.48;
-      });
-      if (overlaps) continue;
-
-      point = candidate;
-      break;
-    }
-
-    // Never use an outside fallback if a narrow section has no safe room.
-    if (!point) continue;
-    placed.push({ ...point, size });
-    bacteria.push({
-      ...point,
+  return FIXED_BACTERIA_SPOTS
+    .filter(({ x, y }) => isInsideStomach(mask, x, y, radiusX, radiusY))
+    .map((spot, index) => ({
+      ...spot,
       id: index,
       size,
       currentScale: 0,
       currentOpacity: 0,
-      rotation: (Math.random() - 0.5) * 0.035,
-      scaleX: 0.92 + Math.random() * 0.16,
-      scaleY: 0.92 + Math.random() * 0.16,
-      shakeX: 1.5 + Math.random() * 2,
-      shakeY: 1 + Math.random() * 1.5,
-      shakeSpeedX: 0.0012 + Math.random() * 0.001,
-      shakeSpeedY: 0.001 + Math.random() * 0.001,
-      shakeOffset: Math.random() * Math.PI * 2,
-      delay: index * 18 + Math.random() * 60,
-    });
-  }
-
-  return bacteria;
+      scaleX: 1,
+      scaleY: 1,
+      shakeX: 0.8,
+      shakeY: 0.6,
+      shakeSpeedX: 0.0007,
+      shakeSpeedY: 0.0006,
+      shakeOffset: index * 1.13,
+      delay: index * 75,
+    }));
 }
 
 function App() {
