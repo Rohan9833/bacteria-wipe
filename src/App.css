@@ -86,7 +86,7 @@ body {
   object-fit: fill;
   z-index: 1;
   /* Responsive zoom: grows gently with viewport width and stays capped. */
-  transform: scale(clamp(1.08, calc(1.08 + 0.006vw), 1.2));
+  transform: scale(clamp(1.20, calc(1.15 + 0.006vw), 1.40));
   transform-origin: center center;
   pointer-events: none;
   user-select: none;

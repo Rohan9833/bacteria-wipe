@@ -57,19 +57,20 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
 
 // Seven fixed bacteria placements based on the user's latest reference crops.
 // Coordinates are normalized to the stomach image/canvas.
+// flipX: -1 mirrors the sprite horizontally so it faces the other way.
 const FIXED_BACTERIA_SPOTS = [
   // Left side: two bacteria at different scales and angles.
-  { x: 0.325, y: 0.585, size: 120, rotation: -0.30 },
-  { x: 0.365, y: 0.735, size: 143, rotation: -0.62 },
+  { x: 0.325, y: 0.585, size: 120, rotation: 0.2,  flipX: -1 },
+  { x: 0.405, y: 0.735, size: 183, rotation: -0.022, flipX: 1 },
 
   // Right side: large lower bacterium and a smaller upper bacterium.
-  { x: 0.625, y: 0.655, size: 188, rotation: -0.92 },
-  { x: 0.805, y: 0.425, size: 137, rotation: -0.78 },
+  { x: 0.625, y: 0.585, size: 228, rotation: -0.42,  flipX: 1 },
+  { x: 0.75,  y: 0.48,  size: 152, rotation: -0.68,  flipX: 1 },
 
   // Upper-middle: three smaller bacteria with varied orientations.
-  { x: 0.505, y: 0.365, size: 81, rotation: -0.18 },
-  { x: 0.555, y: 0.405, size: 87, rotation: 0.42 },
-  { x: 0.610, y: 0.365, size: 78, rotation: -0.48 },
+  { x: 0.505, y: 0.365, size: 81,  rotation: -0.001,  flipX: -1 },
+  { x: 0.515, y: 0.455, size: 87,  rotation: 0.42,   flipX: -1 },
+  { x: 0.610, y: 0.365, size: 108,  rotation: -0.48,  flipX: 1 },
 ];
 
 // Scale bacteria against both viewport dimensions so their proportions
@@ -406,6 +407,13 @@ function App() {
             ) *
               0.025
         );
+
+        /*
+         * Flip horizontally AFTER rotate so the sprite
+         * faces the other way while keeping the same tilt.
+         * flipX of -1 mirrors; 1 leaves it unchanged.
+         */
+        ctx.scale(bacteria.flipX ?? 1, 1);
 
         ctx.globalAlpha =
           bacteria.currentOpacity;
