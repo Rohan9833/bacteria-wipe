@@ -5,6 +5,12 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
+// Keep the stomach image, bacteria coordinates, and alpha mask in sync.
+const STOMACH_ZOOM = 1.04;
+const STOMACH_SHIFT_Y = -0.02;
+const mapStomachX = (x) => 0.5 + (x - 0.5) * STOMACH_ZOOM;
+const mapStomachY = (y) => 0.5 + (y - 0.5) * STOMACH_ZOOM + STOMACH_SHIFT_Y;
+
 // Safe playable area traced along the visible inner stomach lining.
 // Coordinates are normalized to public/stomach.png (1536 x 1024),
 // so the boundary scales with the stomach image at every viewport size.
@@ -319,8 +325,8 @@ function App() {
     ctx.save();
     ctx.beginPath();
     STOMACH_LUMEN_POLYGON.forEach(([x, y], index) => {
-      const px = x * width;
-      const py = y * height;
+      const px = mapStomachX(x) * width;
+      const py = mapStomachY(y) * height;
       if (index === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     });
@@ -339,10 +345,10 @@ function App() {
         }
 
         const baseX =
-          width * bacteria.x;
+          width * mapStomachX(bacteria.x);
 
         const baseY =
-          height * bacteria.y;
+          height * mapStomachY(bacteria.y);
 
         /*
          * Very small movement.
@@ -415,7 +421,15 @@ function App() {
     if (stomachMask) {
       ctx.save();
       ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(stomachMask.canvas, 0, 0, width, height);
+      const maskWidth = width * STOMACH_ZOOM;
+      const maskHeight = height * STOMACH_ZOOM;
+      ctx.drawImage(
+        stomachMask.canvas,
+        (width - maskWidth) / 2,
+        (height - maskHeight) / 2 + STOMACH_SHIFT_Y * height,
+        maskWidth,
+        maskHeight
+      );
       ctx.restore();
     }
 
