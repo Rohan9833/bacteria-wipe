@@ -57,7 +57,7 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
 // Main bacteria are staggered across several raised folds, not one horizontal row.
 const FIXED_BACTERIA_SPOTS = [
   { x: 0.285, y: 0.665, size: 120, rotation: -0.12, flipX: -1 },
-  { x: 0.45, y: 0.54, size: 183, rotation: -0.022, flipX: 1 },
+  { x: 0.5, y: 0.51, size: 183, rotation: 0.3, flipX: 1 },
   { x: 0.485, y: 0.625, size: 228, rotation: -0.42, flipX: 1 },
   { x: 0.585, y: 0.385, size: 152, rotation: -0.68, flipX: 1 },
   { x: 0.685, y: 0.565, size: 81, rotation: -0.001, flipX: -1 },
