@@ -5,13 +5,12 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-// Keep the canvas mask and bacteria aligned with the CSS stomach image zoom.
-// Matches CSS: scale(clamp(1.7, calc(1.1 + 0.06vw), 1.95))
-// 0.06vw = width * 0.0006; clamp between 1.7 and 1.95.
-// const getStomachZoom = (width) =>
-//   Math.min(1.95, Math.max(1.7, 1.1 + width * 0.0006));
-const getStomachZoom = (width) =>
-  Math.min(1.95, Math.max(1.7, 1.1 + width * 0.0006));
+// Keep the canvas mask and bacteria aligned with the CSS media-query zoom.
+const getStomachZoom = (width) => {
+  if (width >= 1400) return 1.95;
+  if (width >= 900) return 1.85;
+  return 1.7;
+};
 const mapStomachX = (x, zoom) => 0.5 + (x - 0.5) * zoom;
 // The visible image is shifted upward by 2vh; mirror that offset in canvas coordinates.
 const mapStomachY = (y, zoom) => 0.5 + (y - 0.5) * zoom - 0.02;
