@@ -17,10 +17,7 @@ body,
 }
 
 body {
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
 
   background: #fff;
 
@@ -33,12 +30,6 @@ body {
 
 /*
  * MAIN FULL-SCREEN ANIMATION
- *
- * This uses the complete available
- * viewport.
- *
- * 100dvw / 100dvh are used for
- * modern tablets and mobile browsers.
  */
 .animation-screen {
   position: relative;
@@ -57,18 +48,6 @@ body {
 
   overflow: hidden;
 
-  /*
-   * The original image is 1080 × 810.
-   *
-   * We intentionally stretch it to
-   * the complete available screen.
-   *
-   * This means:
-   *
-   * - No cropping
-   * - No black bars
-   * - Complete screen coverage
-   */
   background-color: #fff;
 
   background-position: center;
@@ -85,9 +64,17 @@ body {
   height: 100%;
   object-fit: fill;
   z-index: 1;
-  /* Responsive zoom: grows gently with viewport width and stays capped. */
-  /* Zoom toward the stomach's center and shift the image slightly upward. */
-  transform: translateY(-2vh) scale(clamp(1.5, calc(1.5 + 0.006vw), 1.7));
+
+  /*
+   * Responsive zoom: grows gently with viewport width and stays capped.
+   * INCREASED from 1.5–1.7 to 1.7–1.95.
+   *
+   * NOTE: calc() here is valid because `1.1` is unitless and
+   * `0.06vw` is a length; scale() accepts a number, and the browser
+   * resolves the length against the viewport. (The previous
+   * `calc(1.5 + 0.006vw)` was too small to ever leave the min clamp.)
+   */
+  transform: translateY(-2vh) scale(clamp(1.7, calc(1.1 + 0.06vw), 1.95));
   transform-origin: center center;
   pointer-events: none;
   user-select: none;
@@ -96,9 +83,6 @@ body {
 
 /*
  * BACTERIA CANVAS
- *
- * Canvas occupies 100% of the
- * current device screen.
  */
 .bacteria-canvas {
   position: absolute;
@@ -115,15 +99,8 @@ body {
 
   display: block;
 
-  /*
-   * Critical for iPad/tablet
-   * finger dragging.
-   */
   touch-action: none;
 
-  /*
-   * Desktop mouse cursor.
-   */
   cursor: crosshair;
 }
 
@@ -137,20 +114,9 @@ body {
 .reset-button {
   position: absolute;
 
-  /*
-   * Safe-area support for iPhone/iPad.
-   */
-  top:
-    max(
-      18px,
-      env(safe-area-inset-top)
-    );
+  top: max(18px, env(safe-area-inset-top));
 
-  right:
-    max(
-      18px,
-      env(safe-area-inset-right)
-    );
+  right: max(18px, env(safe-area-inset-right));
 
   width: 48px;
   height: 48px;
@@ -166,13 +132,7 @@ body {
 
   border-radius: 50%;
 
-  background:
-    rgba(
-      255,
-      255,
-      255,
-      0.92
-    );
+  background: rgba(255, 255, 255, 0.92);
 
   color: #222;
 
@@ -180,51 +140,30 @@ body {
 
   z-index: 10;
 
-  box-shadow:
-    0 4px 15px
-      rgba(
-        0,
-        0,
-        0,
-        0.12
-      );
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
 
   transition:
     transform 0.2s ease,
     background 0.2s ease,
     box-shadow 0.2s ease;
 
-  /*
-   * Prevent browser selection.
-   */
   user-select: none;
 
   -webkit-user-select: none;
 
-  -webkit-tap-highlight-color:
-    transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .reset-button:hover {
-  transform:
-    rotate(-30deg)
-    scale(1.05);
+  transform: rotate(-30deg) scale(1.05);
 
   background: white;
 
-  box-shadow:
-    0 6px 20px
-      rgba(
-        0,
-        0,
-        0,
-        0.16
-      );
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
 }
 
 .reset-button:active {
-  transform:
-    scale(0.92);
+  transform: scale(0.92);
 }
 
 .reset-button svg {
@@ -233,9 +172,6 @@ body {
 
 /*
  * LOGO SCREEN
- *
- * Appears only after all bacteria
- * have been erased.
  */
 .logo-screen {
   position: absolute;
@@ -250,16 +186,11 @@ body {
 
   justify-content: center;
 
-  /* Keep the result screen clean and white. */
   background: #fff;
 
   pointer-events: none;
 
-  animation:
-    logoAppear
-    0.8s
-    ease-out
-    forwards;
+  animation: logoAppear 0.8s ease-out forwards;
 }
 
 /*
@@ -271,10 +202,6 @@ body {
   width: auto;
   height: auto;
 
-  /*
-   * Responsive to the actual
-   * device screen.
-   */
   max-width: 80vw;
   max-width: 80dvw;
 
@@ -283,21 +210,9 @@ body {
 
   object-fit: contain;
 
-  animation:
-    logoGrow
-    0.9s
-    cubic-bezier(
-      0.2,
-      0.8,
-      0.2,
-      1
-    )
-    forwards;
+  animation: logoGrow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
-/*
- * LOGO FADE IN
- */
 @keyframes logoAppear {
   from {
     opacity: 0;
@@ -308,46 +223,31 @@ body {
   }
 }
 
-/*
- * LOGO GROW
- */
 @keyframes logoGrow {
   from {
     opacity: 0;
 
-    transform:
-      scale(0.55);
+    transform: scale(0.55);
   }
 
   to {
     opacity: 1;
 
-    transform:
-      scale(1);
+    transform: scale(1);
   }
 }
 
 /*
  * TABLET
- *
- * iPad / Android tablets
  */
 @media (max-width: 1100px) {
   .reset-button {
     width: 46px;
     height: 46px;
 
-    top:
-      max(
-        16px,
-        env(safe-area-inset-top)
-      );
+    top: max(16px, env(safe-area-inset-top));
 
-    right:
-      max(
-        16px,
-        env(safe-area-inset-right)
-      );
+    right: max(16px, env(safe-area-inset-right));
   }
 }
 
@@ -359,17 +259,9 @@ body {
     width: 44px;
     height: 44px;
 
-    top:
-      max(
-        14px,
-        env(safe-area-inset-top)
-      );
+    top: max(14px, env(safe-area-inset-top));
 
-    right:
-      max(
-        14px,
-        env(safe-area-inset-right)
-      );
+    right: max(14px, env(safe-area-inset-right));
   }
 
   .reset-button svg {
@@ -394,17 +286,9 @@ body {
     width: 40px;
     height: 40px;
 
-    top:
-      max(
-        10px,
-        env(safe-area-inset-top)
-      );
+    top: max(10px, env(safe-area-inset-top));
 
-    right:
-      max(
-        10px,
-        env(safe-area-inset-right)
-      );
+    right: max(10px, env(safe-area-inset-right));
   }
 
   .reset-button svg {
@@ -424,21 +308,11 @@ body {
 /*
  * Landscape tablets
  */
-@media (
-  orientation: landscape
-) and (max-height: 800px) {
+@media (orientation: landscape) and (max-height: 800px) {
   .reset-button {
-    top:
-      max(
-        12px,
-        env(safe-area-inset-top)
-      );
+    top: max(12px, env(safe-area-inset-top));
 
-    right:
-      max(
-        14px,
-        env(safe-area-inset-right)
-      );
+    right: max(14px, env(safe-area-inset-right));
   }
 
   .voltapraz-logo {
@@ -447,12 +321,8 @@ body {
   }
 }
 
-
 /*
  * ROTATE SCREEN
- *
- * Hidden in landscape.
- * Covers the whole screen in portrait.
  */
 .rotate-screen {
   display: none;
@@ -478,7 +348,6 @@ body {
 
     text-align: center;
 
-    /* Block all touches on the animation underneath */
     pointer-events: all;
     touch-action: none;
   }
@@ -510,10 +379,6 @@ body {
 
 /*
  * BLOCK BROWSER TOUCH BEHAVIORS
- *
- * Stops pull-to-refresh, long-press
- * menus, text selection, and the
- * overscroll bounce.
  */
 html,
 body {
