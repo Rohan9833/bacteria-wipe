@@ -5,10 +5,83 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-const STOMACH_PLAY_AREA = [
-{x:.35,y:.18},{x:.53,y:.16},{x:.69,y:.19},{x:.81,y:.25},{x:.89,y:.34},{x:.91,y:.48},{x:.87,y:.62},{x:.79,y:.75},{x:.67,y:.84},{x:.52,y:.87},{x:.38,y:.84},{x:.25,y:.77},{x:.17,y:.67},{x:.13,y:.55},{x:.18,y:.47},{x:.29,y:.48},{x:.41,y:.50},{x:.54,y:.45},{x:.67,y:.38},{x:.80,y:.32},{x:.70,y:.27},{x:.56,y:.30},{x:.43,y:.38},{x:.31,y:.39},{x:.25,y:.31},{x:.29,y:.23}];
-const isInsideStomach=(x,y)=>{let inside=false;for(let i=0,j=STOMACH_PLAY_AREA.length-1;i<STOMACH_PLAY_AREA.length;j=i++){const a=STOMACH_PLAY_AREA[i],b=STOMACH_PLAY_AREA[j];if((a.y>y)!==(b.y>y)&&x<((b.x-a.x)*(y-a.y))/(b.y-a.y)+a.x)inside=!inside;}return inside;};
-function createBacteria(){const placed=[];return Array.from({length:36},(_,index)=>{let point=null;for(let attempt=0;attempt<800;attempt++){const c={x:.12+Math.random()*.8,y:.15+Math.random()*.74};if(!isInsideStomach(c.x,c.y)||placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<.065))continue;point=c;break;}point ||= {x:.5,y:.6};placed.push(point);return {...point,id:index,size:48+Math.random()*38,currentScale:0,currentOpacity:0,rotation:(Math.random()-.5)*.035,scaleX:.92+Math.random()*.16,scaleY:.92+Math.random()*.16,shakeX:1.5+Math.random()*2,shakeY:1+Math.random()*1.5,shakeSpeedX:.0012+Math.random()*.001,shakeSpeedY:.001+Math.random()*.001,shakeOffset:Math.random()*Math.PI*2,delay:index*18+Math.random()*60};});}
+const STOMACH_ALPHA_THRESHOLD = 80;
+
+// Test the full footprint of a bacterium against the actual PNG alpha mask.
+// This follows the transparent outline and the curved left-side opening exactly.
+const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
+  if (!mask || x < 0 || x > 1 || y < 0 || y > 1) return false;
+
+  const samples = [
+    [0, 0],
+    [-1, 0], [1, 0], [0, -1], [0, 1],
+    [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7],
+    [-0.45, -0.9], [0.45, -0.9], [-0.45, 0.9], [0.45, 0.9],
+  ];
+
+  return samples.every(([dx, dy]) => {
+    const px = Math.round((x + dx * radiusX) * (mask.width - 1));
+    const py = Math.round((y + dy * radiusY) * (mask.height - 1));
+    if (px < 0 || py < 0 || px >= mask.width || py >= mask.height) return false;
+    return mask.data[(py * mask.width + px) * 4 + 3] >= STOMACH_ALPHA_THRESHOLD;
+  });
+};
+
+function createBacteria(mask, bacteriaImage) {
+  if (!mask || !bacteriaImage) return [];
+
+  const screenWidth = Math.max(1, window.innerWidth);
+  const screenHeight = Math.max(1, window.innerHeight);
+  const imageAspect = bacteriaImage.naturalHeight / Math.max(1, bacteriaImage.naturalWidth);
+  const placed = [];
+  const bacteria = [];
+
+  for (let index = 0; index < 36; index++) {
+    let point = null;
+    let size = 48 + Math.random() * 38;
+    const radiusX = (size * 0.62) / screenWidth;
+    const radiusY = (size * imageAspect * 0.75) / screenHeight;
+
+    for (let attempt = 0; attempt < 1800; attempt++) {
+      const candidate = { x: 0.02 + Math.random() * 0.96, y: 0.02 + Math.random() * 0.96 };
+      if (!isInsideStomach(mask, candidate.x, candidate.y, radiusX, radiusY)) continue;
+
+      const overlaps = placed.some((other) => {
+        const dx = (other.x - candidate.x) * screenWidth;
+        const dy = (other.y - candidate.y) * screenHeight;
+        return Math.hypot(dx, dy) < (other.size + size) * 0.48;
+      });
+      if (overlaps) continue;
+
+      point = candidate;
+      break;
+    }
+
+    // If a narrow part of the stomach cannot fit another sprite, skip it
+    // instead of placing bacteria outside the stomach as a fallback.
+    if (!point) continue;
+    placed.push({ ...point, size });
+    bacteria.push({
+      ...point,
+      id: index,
+      size,
+      currentScale: 0,
+      currentOpacity: 0,
+      rotation: (Math.random() - 0.5) * 0.035,
+      scaleX: 0.92 + Math.random() * 0.16,
+      scaleY: 0.92 + Math.random() * 0.16,
+      shakeX: 1.5 + Math.random() * 2,
+      shakeY: 1 + Math.random() * 1.5,
+      shakeSpeedX: 0.0012 + Math.random() * 0.001,
+      shakeSpeedY: 0.001 + Math.random() * 0.001,
+      shakeOffset: Math.random() * Math.PI * 2,
+      delay: index * 18 + Math.random() * 60,
+    });
+  }
+
+  return bacteria;
+}
+
 
 function App() {
   const canvasRef =
@@ -18,6 +91,8 @@ function App() {
 
   const bacteriaImgRef =
     useRef(null);
+
+  const stomachMaskRef = useRef(null);
 
   /*
    * IMPORTANT:
@@ -53,7 +128,7 @@ function App() {
     useRef(0);
 
   const bacteriaRef =
-    useRef(createBacteria());
+    useRef([]);
 
   const [phase, setPhase] =
     useState("loading");
@@ -235,11 +310,6 @@ function App() {
       height
     );
 
-    ctx.save();
-    ctx.beginPath();
-    STOMACH_PLAY_AREA.forEach((point,index)=>{const px=point.x*width,py=point.y*height;if(index===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
-    ctx.closePath();ctx.clip();
-
     bacteriaRef.current.forEach(
       (bacteria) => {
         if (
@@ -323,7 +393,14 @@ function App() {
       }
     );
 
-    ctx.restore();
+    // Clip the rendered sprites to the exact alpha silhouette of public/stomach.png.
+    const stomachMask = stomachMaskRef.current;
+    if (stomachMask) {
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(stomachMask.canvas, 0, 0, width, height);
+      ctx.restore();
+    }
 
     /*
      * Apply erased areas.
@@ -1070,7 +1147,7 @@ function App() {
         false;
 
       bacteriaRef.current =
-        createBacteria();
+        createBacteria(stomachMaskRef.current, bacteriaImgRef.current);
 
       phaseRef.current =
         "emerging";
@@ -1132,57 +1209,57 @@ function App() {
     };
 
   /*
-   * Load bacteria image.
+   * Load the bacteria and the exact stomach image together.
+   * The stomach's alpha channel becomes the spawn and render boundary.
    */
   useEffect(() => {
-    mountedRef.current =
-      true;
+    mountedRef.current = true;
 
-    const image =
-      new Image();
+    const loadImage = (src) => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = src;
+    });
 
-    image.onload = () => {
-      if (
-        !mountedRef.current
-      ) {
-        return;
-      }
+    Promise.all([loadImage(bacteriaImage), loadImage("/stomach.png")])
+      .then(([bacteriaElement, stomachElement]) => {
+        if (!mountedRef.current) return;
 
-      bacteriaImgRef.current =
-        image;
+        const maskCanvas = document.createElement("canvas");
+        maskCanvas.width = stomachElement.naturalWidth;
+        maskCanvas.height = stomachElement.naturalHeight;
+        const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
+        if (!maskContext) throw new Error("Unable to create stomach alpha mask");
 
-      requestAnimationFrame(
-        () => {
-          startAnimation();
-        }
-      );
-    };
+        maskContext.drawImage(stomachElement, 0, 0);
+        const imageData = maskContext.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
 
-    image.onerror = () => {
-      console.error(
-        "Failed to load bacteria image:",
-        bacteriaImage
-      );
-    };
+        stomachMaskRef.current = {
+          canvas: maskCanvas,
+          data: imageData.data,
+          width: maskCanvas.width,
+          height: maskCanvas.height,
+        };
+        bacteriaImgRef.current = bacteriaElement;
+        bacteriaRef.current = createBacteria(stomachMaskRef.current, bacteriaElement);
+
+        requestAnimationFrame(() => {
+          if (mountedRef.current) startAnimation();
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to load stomach or bacteria image:", error);
+      });
 
     const logoPreload = new Image();
     logoPreload.src = voltaprazLogo;
 
-    image.src =
-      bacteriaImage;
-
     return () => {
-      mountedRef.current =
-        false;
-
+      mountedRef.current = false;
       clearTimeout(logoTimerRef.current);
-
-      if (
-        animationFrameRef.current
-      ) {
-        cancelAnimationFrame(
-          animationFrameRef.current
-        );
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
       }
     };
   }, []);
