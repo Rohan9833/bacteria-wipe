@@ -20,7 +20,7 @@ body {
     Helvetica,
     sans-serif;
 
-  background: #000;
+  background: #fff;
 
   /*
    * Prevent unwanted browser
@@ -67,7 +67,7 @@ body {
    * - No black bars
    * - Complete screen coverage
    */
-  background-color: #08090d;
+  background-color: #fff;
 
   background-position: center;
 
