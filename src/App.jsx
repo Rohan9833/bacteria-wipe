@@ -153,6 +153,7 @@ function createBacteria(mask, bacteriaImage, width, height) {
   return allSpots.map((spot, index) => ({
     ...spot,
     id: index,
+    baseSize: spot.size,
     size: spot.size * scale,
     currentScale: 0,
     currentOpacity: 0,
@@ -1438,7 +1439,7 @@ function App() {
         const { width, height } = getCanvasSize();
         const bacteriaScale = getBacteriaScale(width, height);
         bacteriaRef.current.forEach((bacteria, index) => {
-          bacteria.size = FIXED_BACTERIA_SPOTS[index].size * bacteriaScale;
+          bacteria.size = bacteria.baseSize * bacteriaScale;
         });
 
         const maskCtx = setupEraseCanvas();
