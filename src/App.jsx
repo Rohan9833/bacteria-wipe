@@ -9,12 +9,13 @@ const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 // Coordinates are normalized to public/stomach.png (1536 x 1024),
 // so the boundary scales with the stomach image at every viewport size.
 const STOMACH_LUMEN_POLYGON = [
-  [0.43, 0.16], [0.50, 0.19], [0.60, 0.20], [0.72, 0.19],
-  [0.82, 0.22], [0.89, 0.28], [0.92, 0.38], [0.92, 0.50],
+  // Extra clearance below the upper inner lining prevents sprites touching it.
+  [0.43, 0.21], [0.50, 0.24], [0.60, 0.25], [0.72, 0.24],
+  [0.82, 0.27], [0.89, 0.33], [0.92, 0.41], [0.92, 0.50],
   [0.89, 0.62], [0.84, 0.72], [0.77, 0.79], [0.67, 0.84],
   [0.55, 0.86], [0.43, 0.82], [0.32, 0.77], [0.24, 0.70],
   [0.18, 0.62], [0.14, 0.54], [0.13, 0.48], [0.16, 0.44],
-  [0.22, 0.42], [0.30, 0.43], [0.36, 0.40], [0.40, 0.34],
+  [0.22, 0.42], [0.30, 0.44], [0.36, 0.43], [0.40, 0.39],
 ];
 
 const isPointInStomachLumen = (x, y) => {
@@ -59,10 +60,10 @@ function createBacteria(mask, bacteriaImage) {
 
   for (let index = 0; index < 36; index++) {
     const size = 48 + Math.random() * 38;
-    // Include the largest entrance-animation scale, natural scale variation,
-    // the small shake movement, and an extra 5px clearance from the lining.
-    const radiusX = (size * 0.70 + 9) / screenWidth;
-    const radiusY = (size * imageAspect * 0.70 + 9) / screenHeight;
+    // Reserve the full rotated sprite footprint, entrance scale, and shake,
+    // with extra clearance so flagella and body stay visibly off the lining.
+    const radiusX = (size * 0.82 + 16) / screenWidth;
+    const radiusY = (size * imageAspect * 0.82 + 16) / screenHeight;
     let point = null;
 
     for (let attempt = 0; attempt < 2200; attempt++) {
