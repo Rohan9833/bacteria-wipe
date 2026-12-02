@@ -887,22 +887,24 @@ function App() {
 
   return (
     <div className="animation-screen">
-      {phase !== "waiting" && phase !== "logo" && (
-        <img
-          className="stomach-background"
-          src="/stomach.png"
-          alt=""
-          draggable="false"
+      <div className="scene-frame">
+        {phase !== "waiting" && phase !== "logo" && (
+          <img
+            className="stomach-background"
+            src="/stomach.png"
+            alt=""
+            draggable="false"
+          />
+        )}
+        <canvas
+          ref={canvasRef}
+          className={`bacteria-canvas ${phase === "logo" ? "finished" : ""}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
         />
-      )}
-      <canvas
-        ref={canvasRef}
-        className={`bacteria-canvas ${phase === "logo" ? "finished" : ""}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-      />
+      </div>
 
       <button
         type="button"
