@@ -54,26 +54,24 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
   return true;
 };
 
-// Main bacteria follow the stomach lumen's upper curved edge.
 const FIXED_BACTERIA_SPOTS = [
-  { x: 0.245, y: 0.425, size: 120, rotation: 0.2, flipX: -1 },
-  { x: 0.355, y: 0.345, size: 183, rotation: -0.022, flipX: 1 },
-  { x: 0.455, y: 0.225, size: 228, rotation: -0.42, flipX: 1 },
-  { x: 0.565, y: 0.245, size: 152, rotation: -0.68, flipX: 1 },
-  { x: 0.665, y: 0.245, size: 81, rotation: -0.001, flipX: -1 },
-  { x: 0.765, y: 0.255, size: 87, rotation: 0.42, flipX: -1 },
-  { x: 0.855, y: 0.305, size: 108, rotation: -0.48, flipX: 1 },
+  { x: 0.325, y: 0.655, size: 120, rotation: 0.2,  flipX: -1 },
+  { x: 0.405, y: 0.735, size: 183, rotation: -0.022, flipX: 1 },
+  { x: 0.625, y: 0.585, size: 228, rotation: -0.42,  flipX: 1 },
+  { x: 0.75,  y: 0.48,  size: 152, rotation: -0.68,  flipX: 1 },
+  { x: 0.505, y: 0.365, size: 81,  rotation: -0.001,  flipX: -1 },
+  { x: 0.515, y: 0.455, size: 87,  rotation: 0.42,   flipX: -1 },
+  { x: 0.610, y: 0.365, size: 108,  rotation: -0.48,  flipX: 1 },
 ];
 
-// Secondary spots sit just below the same arc; overlap checks keep spacing natural.
 const EXTRA_BACTERIA_SPOTS = [
-  { x: 0.195, y: 0.485, size: 98, rotation: 0.28, flipX: 1 },
-  { x: 0.305, y: 0.395, size: 104, rotation: -0.32, flipX: -1 },
-  { x: 0.405, y: 0.285, size: 88, rotation: 0.16, flipX: 1 },
-  { x: 0.515, y: 0.295, size: 58, rotation: -0.22, flipX: -1 },
-  { x: 0.615, y: 0.295, size: 66, rotation: 0.34, flipX: -1 },
-  { x: 0.715, y: 0.305, size: 134, rotation: -0.18, flipX: 1 },
-  { x: 0.815, y: 0.355, size: 138, rotation: 0.12, flipX: -1 },
+  { x: 0.245, y: 0.535, size: 98, rotation: 0.28, flipX: 1 },
+  { x: 0.705, y: 0.705, size: 104, rotation: -0.32, flipX: -1 },
+  { x: 0.47, y: 0.59, size: 88, rotation: 0.16, flipX: 1 },
+  { x: 0.565, y: 0.405, size: 58, rotation: -0.22, flipX: -1 },
+  { x: 0.415, y: 0.535, size: 66, rotation: 0.34, flipX: -1 },
+  { x: 0.515, y: 0.635, size: 134, rotation: -0.18, flipX: 1 },
+  { x: 0.535, y: 0.765, size: 138, rotation: 0.12, flipX: -1 },
 ];
 
 const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
