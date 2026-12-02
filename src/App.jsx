@@ -5,11 +5,12 @@ import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-// Match the CSS zoom: 1.08 + 0.006vw, clamped between 1.08 and 1.2.
+// Keep the canvas mask and bacteria aligned with the CSS stomach image zoom.
 const getStomachZoom = (width) =>
-  Math.min(1.2, Math.max(1.08, 1.08 + width * 0.00006));
+  Math.min(1.45, Math.max(1.25, 1.25 + width * 0.00006));
 const mapStomachX = (x, zoom) => 0.5 + (x - 0.5) * zoom;
-const mapStomachY = (y, zoom) => 0.5 + (y - 0.5) * zoom;
+// The visible image is shifted upward by 2vh; mirror that offset in canvas coordinates.
+const mapStomachY = (y, zoom) => 0.5 + (y - 0.5) * zoom - 0.02;
 
 // Safe playable area traced along the visible inner stomach lining.
 // Coordinates are normalized to public/stomach.png (1536 x 1024),
