@@ -74,13 +74,18 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.610, y: 0.365, size: 108,  rotation: -0.48,  flipX: 1 },
 ];
 
-// Add two extra bacteria at random valid positions. Candidate positions are
-// checked against the stomach silhouette and every existing sprite footprint.
-const createRandomBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
-  const extras = [];
+// Two additional bacteria use fixed normalized coordinates, just like the
+// original seven. Their positions therefore stay identical on every reset.
+const EXTRA_BACTERIA_SPOTS = [
+  { x: 0.245, y: 0.535, size: 98, rotation: 0.28, flipX: 1 },
+  { x: 0.705, y: 0.705, size: 104, rotation: -0.32, flipX: -1 },
+];
+
+const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
+  if (!mask || !bacteriaImage) return [];
+
   const aspect = bacteriaImage.height / bacteriaImage.width;
   const zoom = getStomachZoom(width);
-  const randomSize = () => 92 + Math.random() * 28;
 
   const overlaps = (candidate) => {
     const candidateX = mapStomachX(candidate.x, zoom);
@@ -88,7 +93,7 @@ const createRandomBacteriaSpots = (mask, scale, width, height, existingSpots, ba
     const candidateRadiusX = (candidate.size * scale) / (2 * width);
     const candidateRadiusY = (candidate.size * scale * aspect) / (2 * height);
 
-    return [...existingSpots, ...extras].some((other) => {
+    return existingSpots.some((other) => {
       const otherX = mapStomachX(other.x, zoom);
       const otherY = mapStomachY(other.y, zoom);
       const otherRadiusX = (other.size * scale) / (2 * width);
@@ -101,34 +106,17 @@ const createRandomBacteriaSpots = (mask, scale, width, height, existingSpots, ba
     });
   };
 
-  for (let index = 0; index < 2; index++) {
-    let placed = false;
+  return EXTRA_BACTERIA_SPOTS.filter((spot) => {
+    const radiusX = (spot.size * scale) / (2 * width);
+    const radiusY = (spot.size * scale * aspect) / (2 * height);
+    const mappedX = mapStomachX(spot.x, zoom);
+    const mappedY = mapStomachY(spot.y, zoom);
 
-    for (let attempt = 0; attempt < 600 && !placed; attempt++) {
-      const spot = {
-        x: 0.16 + Math.random() * 0.76,
-        y: 0.24 + Math.random() * 0.60,
-        size: randomSize(),
-        rotation: (Math.random() - 0.5) * 0.9,
-        flipX: Math.random() < 0.5 ? -1 : 1,
-      };
-
-      const radiusX = (spot.size * scale) / (2 * width);
-      const radiusY = (spot.size * scale * aspect) / (2 * height);
-      const mappedX = mapStomachX(spot.x, zoom);
-      const mappedY = mapStomachY(spot.y, zoom);
-
-      if (
-        isInsideStomach(mask, mappedX, mappedY, radiusX, radiusY) &&
-        !overlaps(spot)
-      ) {
-        extras.push(spot);
-        placed = true;
-      }
-    }
-  }
-
-  return extras;
+    return (
+      isInsideStomach(mask, mappedX, mappedY, radiusX, radiusY) &&
+      !overlaps(spot)
+    );
+  });
 };
 
 // Scale bacteria against both viewport dimensions so their proportions
@@ -140,7 +128,7 @@ function createBacteria(mask, bacteriaImage, width, height) {
   if (!mask || !bacteriaImage) return [];
 
   const scale = getBacteriaScale(width, height);
-  const randomSpots = createRandomBacteriaSpots(
+  const extraSpots = getExtraBacteriaSpots(
     mask,
     scale,
     width,
@@ -148,7 +136,7 @@ function createBacteria(mask, bacteriaImage, width, height) {
     FIXED_BACTERIA_SPOTS,
     bacteriaImage
   );
-  const allSpots = [...FIXED_BACTERIA_SPOTS, ...randomSpots];
+  const allSpots = [...FIXED_BACTERIA_SPOTS, ...extraSpots];
 
   return allSpots.map((spot, index) => ({
     ...spot,
