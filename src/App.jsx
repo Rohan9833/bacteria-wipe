@@ -49,41 +49,44 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
   return true;
 };
 
-// Six fixed locations mapped from the user's marked reference image.
-// The two closely grouped upper-middle marks are treated as one placement zone.
+// Seven fixed bacteria placements based on the user's latest reference crops.
+// Coordinates are normalized to the stomach image/canvas.
 const FIXED_BACTERIA_SPOTS = [
-  { x: 0.545, y: 0.365, rotation: -0.10 }, // upper-middle
-  { x: 0.470, y: 0.485, rotation: 0.08 },  // middle-left
-  { x: 0.322, y: 0.595, rotation: -0.06 }, // left-middle
-  { x: 0.370, y: 0.700, rotation: -0.48 }, // lower-left
-  { x: 0.625, y: 0.632, rotation: -0.58 }, // lower-middle/right
-  { x: 0.798, y: 0.415, rotation: -0.72 }, // upper-right
+  // Left side: two bacteria at different scales and angles.
+  { x: 0.325, y: 0.585, size: 72, rotation: -0.30 },
+  { x: 0.365, y: 0.735, size: 86, rotation: -0.62 },
+
+  // Right side: large lower bacterium and a smaller upper bacterium.
+  { x: 0.625, y: 0.655, size: 116, rotation: -0.92 },
+  { x: 0.805, y: 0.425, size: 82, rotation: -0.78 },
+
+  // Upper-middle: three smaller bacteria with varied orientations.
+  { x: 0.505, y: 0.365, size: 48, rotation: -0.18 },
+  { x: 0.555, y: 0.405, size: 52, rotation: 0.42 },
+  { x: 0.610, y: 0.365, size: 46, rotation: -0.48 },
 ];
 
 function createBacteria(mask, bacteriaImage) {
   if (!mask || !bacteriaImage) return [];
 
   const screenWidth = Math.max(1, window.innerWidth);
-  // One shared responsive size for every bacterium; no per-sprite random sizing.
-  const size = Math.max(86, Math.min(112, screenWidth * 0.08));
-  // The six coordinates are fixed from the marked reference.
-  // The lumen polygon and stomach alpha mask clip their edges at render time.
-  return FIXED_BACTERIA_SPOTS
-    .map((spot, index) => ({
-      ...spot,
-      id: index,
-      size,
-      currentScale: 0,
-      currentOpacity: 0,
-      scaleX: 1,
-      scaleY: 1,
-      shakeX: 0.8,
-      shakeY: 0.6,
-      shakeSpeedX: 0.0007,
-      shakeSpeedY: 0.0006,
-      shakeOffset: index * 1.13,
-      delay: index * 75,
-    }));
+  const scale = Math.max(0.75, Math.min(1.15, screenWidth / 1200));
+
+  return FIXED_BACTERIA_SPOTS.map((spot, index) => ({
+    ...spot,
+    id: index,
+    size: spot.size * scale,
+    currentScale: 0,
+    currentOpacity: 0,
+    scaleX: 1,
+    scaleY: 1,
+    shakeX: 0.45,
+    shakeY: 0.35,
+    shakeSpeedX: 0.00055,
+    shakeSpeedY: 0.00048,
+    shakeOffset: index * 1.13,
+    delay: index * 75,
+  }));
 }
 
 function App() {
