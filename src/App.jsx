@@ -55,7 +55,7 @@ const isInsideStomach = (mask, x, y, radiusX, radiusY) => {
 };
 
 const FIXED_BACTERIA_SPOTS = [
-  { x: 0.325, y: 0.585, size: 120, rotation: 0.2,  flipX: -1 },
+  { x: 0.325, y: 0.655, size: 120, rotation: 0.2,  flipX: -1 },
   { x: 0.405, y: 0.735, size: 183, rotation: -0.022, flipX: 1 },
   { x: 0.625, y: 0.585, size: 228, rotation: -0.42,  flipX: 1 },
   { x: 0.75,  y: 0.48,  size: 152, rotation: -0.68,  flipX: 1 },
