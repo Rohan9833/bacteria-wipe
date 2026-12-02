@@ -130,8 +130,10 @@ const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacter
   return acceptedSpots;
 };
 
-const getBacteriaScale = (width, height) =>
-  Math.min(width / 1200, height / 800);
+// Bacteria sizes use the stomach scene's width as their single reference
+// scale. Their x/y coordinates are normalized to the stomach image itself,
+// so resizing the viewport scales the image and every bacterium together.
+const getBacteriaScale = (width) => width / 1200;
 
 function createBacteria(mask, bacteriaImage, width, height) {
   if (!mask || !bacteriaImage) return [];
