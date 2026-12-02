@@ -67,13 +67,25 @@ body {
    * - No black bars
    * - Complete screen coverage
    */
-  background-color: white;
+  background-color: #08090d;
 
   background-position: center;
 
   background-repeat: no-repeat;
 
   background-size: 100% 100%;
+}
+
+.stomach-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /*
