@@ -66,10 +66,6 @@ function createBacteria(mask, bacteriaImage) {
   const screenWidth = Math.max(1, window.innerWidth);
   // One shared responsive size for every bacterium; no per-sprite random sizing.
   const size = Math.max(86, Math.min(112, screenWidth * 0.08));
-  const imageAspect = bacteriaImage.naturalHeight / Math.max(1, bacteriaImage.naturalWidth);
-  const radiusX = (size * 0.82 + 16) / screenWidth;
-  const radiusY = (size * imageAspect * 0.82 + 16) / Math.max(1, window.innerHeight);
-
   // The six coordinates are fixed from the marked reference.
   // The lumen polygon and stomach alpha mask clip their edges at render time.
   return FIXED_BACTERIA_SPOTS
