@@ -6,7 +6,7 @@ import "./App.css";
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
 // Keep the stomach image, bacteria coordinates, and alpha mask in sync.
-const STOMACH_ZOOM = 1.04;
+const STOMACH_ZOOM = 1.06;
 const STOMACH_SHIFT_Y = -0.02;
 const mapStomachX = (x) => 0.5 + (x - 0.5) * STOMACH_ZOOM;
 const mapStomachY = (y) => 0.5 + (y - 0.5) * STOMACH_ZOOM + STOMACH_SHIFT_Y;
