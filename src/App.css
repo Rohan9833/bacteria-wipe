@@ -112,8 +112,8 @@ body {
   display: block;
   width: auto;
   height: auto;
-  max-width: 80vw;
-  max-width: 80dvw;
+  max-width: 70vw;
+  max-width: 70dvw;
   max-height: 70vh;
   max-height: 70dvh;
   object-fit: contain;
