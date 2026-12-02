@@ -7,9 +7,9 @@ const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
 // Keep the canvas mask and bacteria aligned with the CSS media-query zoom.
 const getStomachZoom = (width) => {
-  if (width >= 1400) return 1.95;
-  if (width >= 900) return 1.85;
-  return 1.7;
+  if (width >= 1400) return 1.55;
+  if (width >= 900) return 1.45;
+  return 1.35;
 };
 const mapStomachX = (x, zoom) => 0.5 + (x - 0.5) * zoom;
 // The visible image is shifted upward by 2vh; mirror that offset in canvas coordinates.
