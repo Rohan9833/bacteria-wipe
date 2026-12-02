@@ -76,6 +76,7 @@ const EXTRA_BACTERIA_SPOTS = [
   { x: 0.825, y: 0.505, size: 138, rotation: 0.12, flipX: -1 },
   { x: 0.34, y: 0.76, size: 92, rotation: -0.18, flipX: 1 },
   { x: 0.47, y: 0.72, size: 92, rotation: 0.22, flipX: -1 },
+  { x: 0.285, y: 0.695, size: 92, rotation: -0.16, flipX: 1 },
 ];
 
 const getExtraBacteriaSpots = (mask, scale, width, height, existingSpots, bacteriaImage) => {
