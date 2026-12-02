@@ -80,10 +80,10 @@ body {
 
 .stomach-background {
   position: absolute;
-  left: -2%;
-  top: -4%;
-  width: 104%;
-  height: 104%;
+  left: -3%;
+  top: -5%;
+  width: 106%;
+  height: 106%;
   object-fit: fill;
   z-index: 1;
   pointer-events: none;
