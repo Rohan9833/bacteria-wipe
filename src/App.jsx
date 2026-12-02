@@ -62,7 +62,7 @@ const FIXED_BACTERIA_SPOTS = [
   { x: 0.585, y: 0.385, size: 152, rotation: -0.68, flipX: 1 },
   { x: 0.685, y: 0.565, size: 81, rotation: -0.001, flipX: -1 },
   { x: 0.775, y: 0.445, size: 87, rotation: 0.42, flipX: -1 },
-  { x: 0.855, y: 0.625, size: 108, rotation: -0.48, flipX: 1 },
+  { x: 0.895, y: 0.485, size: 108, rotation: -0.48, flipX: 1 },
 ];
 
 // Extra bacteria fill the intervening folds at different heights.
