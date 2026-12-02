@@ -71,7 +71,7 @@ const EXTRA_BACTERIA_SPOTS = [
   { x: 0.335, y: 0.485, size: 104, rotation: -0.32, flipX: -1 },
   { x: 0.435, y: 0.755, size: 88, rotation: 0.16, flipX: 1 },
   { x: 0.535, y: 0.475, size: 58, rotation: -0.22, flipX: -1 },
-  { x: 0.635, y: 0.715, size: 66, rotation: 0.34, flipX: -1 },
+  { x: 0.635, y: 0.605, size: 66, rotation: 0.34, flipX: -1 },
   { x: 0.735, y: 0.635, size: 134, rotation: -0.18, flipX: 1 },
   { x: 0.825, y: 0.505, size: 138, rotation: 0.12, flipX: -1 },
 ];
