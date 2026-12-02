@@ -33,28 +33,32 @@ body {
  */
 .animation-screen {
   position: relative;
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100vw;
   width: 100dvw;
-
   height: 100vh;
   height: 100dvh;
-
-  min-width: 100vw;
-  min-width: 100dvw;
-
-  min-height: 100vh;
-  min-height: 100dvh;
-
   overflow: hidden;
+  background: #fff;
+}
 
-  background-color: #fff;
-
-  background-position: center;
-
-  background-repeat: no-repeat;
-
-  background-size: 100% 100%;
+/*
+ * The stomach artwork is 3:2 (1536 × 1024). Keep one shared scene
+ * at that ratio so the background and bacteria canvas always scale together.
+ */
+.scene-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, 150vh);
+  height: min(66.666667vw, 100vh);
+  width: min(100dvw, 150dvh);
+  height: min(66.666667dvw, 100dvh);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  container-type: inline-size;
 }
 
 .stomach-background {
@@ -64,33 +68,24 @@ body {
   height: 100%;
   object-fit: fill;
   z-index: 1;
-
-  /*
-   * Responsive zoom: grows gently with viewport width and stays capped.
-   * INCREASED from 1.5–1.7 to 1.7–1.95.
-   *
-   * NOTE: calc() here is valid because `1.1` is unitless and
-   * `0.06vw` is a length; scale() accepts a number, and the browser
-   * resolves the length against the viewport. (The previous
-   * `calc(1.5 + 0.006vw)` was too small to ever leave the min clamp.)
-   */
-  transform: translateY(-2vh) scale(1.12);
+  /* The frame itself preserves the source image's 3:2 aspect ratio. */
+  transform: translateY(-2%) scale(1.12);
   transform-origin: center center;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Match the stomach zoom to the canvas mapping at tablet and desktop widths. */
-@media (min-width: 900px) {
+/* Container queries use the actual scene width, matching getStomachZoom(). */
+@container (min-width: 900px) {
   .stomach-background {
-    transform: translateY(-2vh) scale(1.22);
+    transform: translateY(-2%) scale(1.22);
   }
 }
 
-@media (min-width: 1400px) {
+@container (min-width: 1400px) {
   .stomach-background {
-    transform: translateY(-2vh) scale(1.32);
+    transform: translateY(-2%) scale(1.32);
   }
 }
 
@@ -106,21 +101,12 @@ body {
  */
 .bacteria-canvas {
   position: absolute;
-
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-
+  inset: 0;
   width: 100%;
   height: 100%;
-
   z-index: 2;
-
   display: block;
-
   touch-action: none;
-
   cursor: crosshair;
 }
 
