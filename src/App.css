@@ -45,21 +45,30 @@ body {
 }
 
 /*
- * The stomach artwork is 3:2 (1536 × 1024). Keep one shared scene
- * at that ratio so the background and bacteria canvas always scale together.
+ * The outer game area uses a responsive 4:3 ratio.
+ * The stomach artwork and canvas stay together in their original 3:2 ratio
+ * inside it, preserving every normalized bacteria position.
  */
 .scene-frame {
   position: absolute;
   left: 50%;
   top: 50%;
-  /*
-   * Cover the full viewport while preserving the stomach artwork's 3:2 ratio.
-   * The frame may extend beyond the screen; animation-screen clips the excess.
-   */
-  width: min(100vw, 150vh);
-  height: min(66.666667vw, 100vh);
-  width: min(100dvw, 150dvh);
-  height: min(66.666667dvw, 100dvh);
+  width: min(100vw, 133.333333vh);
+  height: min(75vw, 100vh);
+  width: min(100dvw, 133.333333dvh);
+  height: min(75dvw, 100dvh);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+/* Keep the image and interactive canvas in the source artwork's 3:2 ratio. */
+.scene-content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: 100%;
   transform: translate(-50%, -50%);
   overflow: hidden;
   container-type: inline-size;
