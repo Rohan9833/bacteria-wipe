@@ -441,7 +441,7 @@ function App() {
       ctx.drawImage(
         stomachMask.canvas,
         (width - maskWidth) / 2,
-        (height - maskHeight) / 2,
+        (height - maskHeight) / 2 - height * 0.02,
         maskWidth,
         maskHeight
       );
