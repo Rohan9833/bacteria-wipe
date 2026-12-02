@@ -1,94 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import bacteriaImage from "./assets/bacteria.png";
 import voltaprazLogo from "./assets/voltapraz-logo.png";
-import backgroundImage from "./assets/background.jpg";
+import stomachImage from "./assets/stomach.png";
 import "./App.css";
 
 const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
 
-const BACTERIA_POSITIONS = [
-  { x: 0.22, y: 0.18, size: 52 },
-  { x: 0.36, y: 0.13, size: 70 },
-  { x: 0.51, y: 0.21, size: 56 },
-  { x: 0.66, y: 0.15, size: 64 },
-  { x: 0.79, y: 0.24, size: 48 },
-
-  { x: 0.15, y: 0.31, size: 60 },
-  { x: 0.28, y: 0.26, size: 76 },
-  { x: 0.41, y: 0.33, size: 54 },
-  { x: 0.55, y: 0.27, size: 82 },
-  { x: 0.68, y: 0.34, size: 58 },
-  { x: 0.83, y: 0.32, size: 50 },
-
-  { x: 0.12, y: 0.44, size: 50 },
-  { x: 0.24, y: 0.40, size: 68 },
-  { x: 0.35, y: 0.47, size: 84 },
-  { x: 0.46, y: 0.39, size: 60 },
-  { x: 0.57, y: 0.45, size: 90 },
-  { x: 0.69, y: 0.40, size: 66 },
-  { x: 0.81, y: 0.47, size: 52 },
-
-  { x: 0.19, y: 0.54, size: 56 },
-  { x: 0.31, y: 0.57, size: 74 },
-  { x: 0.42, y: 0.52, size: 58 },
-  { x: 0.53, y: 0.58, size: 82 },
-  { x: 0.64, y: 0.51, size: 70 },
-  { x: 0.75, y: 0.58, size: 54 },
-  { x: 0.86, y: 0.53, size: 62 },
-
-  { x: 0.15, y: 0.65, size: 52 },
-  { x: 0.28, y: 0.63, size: 80 },
-  { x: 0.39, y: 0.70, size: 60 },
-  { x: 0.51, y: 0.64, size: 88 },
-  { x: 0.62, y: 0.71, size: 56 },
-  { x: 0.73, y: 0.64, size: 76 },
-  { x: 0.84, y: 0.70, size: 48 },
-
-  { x: 0.23, y: 0.79, size: 62 },
-  { x: 0.37, y: 0.83, size: 50 },
-  { x: 0.49, y: 0.77, size: 68 },
-  { x: 0.62, y: 0.82, size: 54 },
-  { x: 0.76, y: 0.77, size: 66 },
-];
-
-function createBacteria() {
-  return BACTERIA_POSITIONS.map((item, index) => ({
-    ...item,
-
-    id: index,
-
-    currentScale: 0,
-    currentOpacity: 0,
-
-    rotation:
-      (Math.random() - 0.5) * 0.035,
-
-    scaleX:
-      0.92 + Math.random() * 0.16,
-
-    scaleY:
-      0.92 + Math.random() * 0.16,
-
-    shakeX:
-      1.5 + Math.random() * 2,
-
-    shakeY:
-      1 + Math.random() * 1.5,
-
-    shakeSpeedX:
-      0.0012 + Math.random() * 0.001,
-
-    shakeSpeedY:
-      0.001 + Math.random() * 0.001,
-
-    shakeOffset:
-      Math.random() * Math.PI * 2,
-
-    delay:
-      index * 18 +
-      Math.random() * 60,
-  }));
-}
+const STOMACH_PLAY_AREA = [
+{x:.35,y:.18},{x:.53,y:.16},{x:.69,y:.19},{x:.81,y:.25},{x:.89,y:.34},{x:.91,y:.48},{x:.87,y:.62},{x:.79,y:.75},{x:.67,y:.84},{x:.52,y:.87},{x:.38,y:.84},{x:.25,y:.77},{x:.17,y:.67},{x:.13,y:.55},{x:.18,y:.47},{x:.29,y:.48},{x:.41,y:.50},{x:.54,y:.45},{x:.67,y:.38},{x:.80,y:.32},{x:.70,y:.27},{x:.56,y:.30},{x:.43,y:.38},{x:.31,y:.39},{x:.25,y:.31},{x:.29,y:.23}];
+const isInsideStomach=(x,y)=>{let inside=false;for(let i=0,j=STOMACH_PLAY_AREA.length-1;i<STOMACH_PLAY_AREA.length;j=i++){const a=STOMACH_PLAY_AREA[i],b=STOMACH_PLAY_AREA[j];if((a.y>y)!==(b.y>y)&&x<((b.x-a.x)*(y-a.y))/(b.y-a.y)+a.x)inside=!inside;}return inside;};
+function createBacteria(){const placed=[];return Array.from({length:36},(_,index)=>{let point=null;for(let attempt=0;attempt<800;attempt++){const c={x:.12+Math.random()*.8,y:.15+Math.random()*.74};if(!isInsideStomach(c.x,c.y)||placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<.065))continue;point=c;break;}point ||= {x:.5,y:.6};placed.push(point);return {...point,id:index,size:48+Math.random()*38,currentScale:0,currentOpacity:0,rotation:(Math.random()-.5)*.035,scaleX:.92+Math.random()*.16,scaleY:.92+Math.random()*.16,shakeX:1.5+Math.random()*2,shakeY:1+Math.random()*1.5,shakeSpeedX:.0012+Math.random()*.001,shakeSpeedY:.001+Math.random()*.001,shakeOffset:Math.random()*Math.PI*2,delay:index*18+Math.random()*60};});}
 
 function App() {
   const canvasRef =
@@ -110,6 +31,7 @@ function App() {
     useRef(null);
 
   const sampleCanvasRef = useRef(null);
+  const initialVisiblePixelsRef = useRef(0);
   const hasErasedRef = useRef(false);
   const logoTimerRef = useRef(null);
 
@@ -314,6 +236,11 @@ function App() {
       height
     );
 
+    ctx.save();
+    ctx.beginPath();
+    STOMACH_PLAY_AREA.forEach((point,index)=>{const px=point.x*width,py=point.y*height;if(index===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+    ctx.closePath();ctx.clip();
+
     bacteriaRef.current.forEach(
       (bacteria) => {
         if (
@@ -364,9 +291,7 @@ function App() {
           baseSize *
           bacteria.scaleX;
 
-        const drawHeight =
-          baseSize *
-          bacteria.scaleY;
+        const drawHeight = drawWidth * (bacteriaImg.height / bacteriaImg.width) * bacteria.scaleY;
 
         ctx.save();
 
@@ -398,6 +323,8 @@ function App() {
         ctx.restore();
       }
     );
+
+    ctx.restore();
 
     /*
      * Apply erased areas.
@@ -631,6 +558,8 @@ function App() {
           }
         );
 
+        const finalCtx=canvas.getContext("2d");
+        if(finalCtx){drawBacteria(finalCtx,currentTime);initialVisiblePixelsRef.current=countVisibleBacteriaPixels();}
         phaseRef.current =
           "interactive";
 
@@ -842,41 +771,8 @@ function App() {
   /*
    * Check if bacteria remain.
    */
-  const checkCompletelyErased = () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !canvas.width) return false;
-
-    let sample = sampleCanvasRef.current;
-    if (!sample) {
-      sample = document.createElement("canvas");
-      sampleCanvasRef.current = sample;
-    }
-
-    const w = 120;
-    const h = Math.max(1, Math.round((w * canvas.height) / canvas.width));
-    sample.width = w;
-    sample.height = h;
-
-    const sctx = sample.getContext("2d", { willReadFrequently: true });
-    if (!sctx) return false;
-
-    try {
-      sctx.clearRect(0, 0, w, h);
-      sctx.drawImage(canvas, 0, 0, w, h);
-
-      const data = sctx.getImageData(0, 0, w, h).data;
-      let visible = 0;
-
-      for (let i = 3; i < data.length; i += 4) {
-        if (data[i] > 90) visible++;
-      }
-
-      return visible < 6;
-    } catch (error) {
-      console.error("Canvas check error:", error);
-      return false;
-    }
-  };
+  const countVisibleBacteriaPixels=()=>{const canvas=canvasRef.current;if(!canvas||!canvas.width)return 0;let sample=sampleCanvasRef.current;if(!sample){sample=document.createElement("canvas");sampleCanvasRef.current=sample;}const w=160,h=Math.max(1,Math.round(w*canvas.height/canvas.width));sample.width=w;sample.height=h;const sctx=sample.getContext("2d",{willReadFrequently:true});if(!sctx)return 0;try{sctx.clearRect(0,0,w,h);sctx.drawImage(canvas,0,0,w,h);const data=sctx.getImageData(0,0,w,h).data;let visible=0;for(let i=3;i<data.length;i+=4)if(data[i]>90)visible++;return visible;}catch(error){console.error("Canvas check error:",error);return 0;}};
+  const checkCompletelyErased=()=>{const initial=initialVisiblePixelsRef.current;return initial>0&&countVisibleBacteriaPixels()<=initial*.3;};
 
   const finishAnimation = () => {
     const canvas = canvasRef.current;
@@ -1157,6 +1053,7 @@ function App() {
     () => {
       clearTimeout(logoTimerRef.current);
       hasErasedRef.current = false;
+      initialVisiblePixelsRef.current = 0;
 
       if (
         animationFrameRef.current
@@ -1487,13 +1384,7 @@ function App() {
   }, []);
 
   return (
-    <div
-      className="animation-screen"
-      style={{
-        backgroundImage:
-          `url(${backgroundImage})`,
-      }}
-    >
+    <div className="animation-screen">\n      <img className="stomach-background" src={stomachImage} alt="" draggable="false" />
       <canvas
         ref={canvasRef}
         className={`bacteria-canvas ${
